@@ -74,9 +74,18 @@ Data: download the Kaggle "Medical Appointment No Shows" dataset into `data/raw/
 
 | Endpoint | Description |
 |---|---|
-| `POST /predict` | Returns calibrated no-show probability |
-| `POST /explain` | Returns top SHAP drivers for one appointment |
-| `GET /health` | Liveness and model version |
+| `POST /predict` | Calibrated no-show probability, flag at the validated threshold, model version |
+| `POST /explain` | Same, plus the top-N SHAP drivers (`n`, default 5) for one appointment |
+| `GET /health` | Status, model version and artifact SHA-256 |
+
+Every response carries a "decision support only, not diagnosis" notice. Requests take raw appointment facts (no names or IDs; unknown fields are rejected) and example payloads are in the interactive docs at `/docs`. Run locally after building the model (`python -m noshow.models.artifact`):
+
+```bash
+uvicorn noshow.api.app:create_app --factory
+curl -X POST localhost:8000/predict -H "content-type: application/json" -d '{"age":24,"lead_time_days":21,"gender":"F","neighbourhood":"JARDIM CAMBURI","scholarship":0,"hypertension":0,"diabetes":0,"alcoholism":0,"has_handicap":0,"sms_received":1,"prior_appointments":3,"prior_no_shows":2,"appointment_weekday":"Monday"}'
+```
+
+`prior_appointments` / `prior_no_shows` must count only appointments dated strictly before this one's scheduled date; the API cannot check this.
 
 ## Monitoring
 

@@ -1,0 +1,90 @@
+"""FastAPI application: ``/predict``, ``/explain`` and ``/health``.
+
+The model is loaded once at startup through :func:`noshow.models.artifact.load_artifact`,
+which refuses a binary whose SHA-256 does not match its metadata. Run with::
+
+    uvicorn noshow.api.app:create_app --factory
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from fastapi import FastAPI, Request
+
+from noshow.api.schemas import (
+    AppointmentIn,
+    ExplainOut,
+    ExplainRequest,
+    HealthOut,
+    PredictOut,
+)
+from noshow.explain import make_explainer, top_drivers
+from noshow.models import artifact
+
+THRESHOLD_NOTE = (
+    "flagged = raw score at or above the cut chosen on a validation slice for recall >= 0.60; "
+    "on held-out test data recall was lower (see model card). It is a workload choice, not a "
+    "clinical threshold."
+)
+
+
+def _score(state: Any, features: dict[str, Any]) -> PredictOut:
+    res = artifact.predict(state.bundle, pd.DataFrame([features]))
+    return PredictOut(
+        probability=float(res["calibrated_probability"].iloc[0]),
+        flagged=bool(res["flagged"].iloc[0]),
+        model_version=state.meta["version"],
+        threshold_note=THRESHOLD_NOTE,
+    )
+
+
+def create_app(model_dir: str | Path = artifact.MODEL_DIR) -> FastAPI:
+    """Build the application.
+
+    Args:
+        model_dir: Directory holding the model binary and metadata.
+
+    Returns:
+        A FastAPI app. The model loads (and is hash-checked) when the app starts; a
+        mismatch makes startup fail.
+    """
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.bundle, app.state.meta = artifact.load_artifact(model_dir)
+        app.state.explainer = make_explainer(app.state.bundle)
+        yield
+
+    app = FastAPI(
+        title="No-show risk API",
+        version="0.1.0",
+        description="Decision support only, not diagnosis.",
+        lifespan=lifespan,
+    )
+
+    @app.get("/health", response_model=HealthOut)
+    def health(request: Request) -> HealthOut:
+        """Liveness, model version and artifact hash."""
+        meta = request.app.state.meta
+        return HealthOut(status="ok", model_version=meta["version"], sha256=meta["sha256"])
+
+    @app.post("/predict", response_model=PredictOut)
+    def predict(body: AppointmentIn, request: Request) -> PredictOut:
+        """Calibrated no-show probability and flag at the validated threshold."""
+        return _score(request.app.state, body.to_features())
+
+    @app.post("/explain", response_model=ExplainOut)
+    def explain(body: ExplainRequest, request: Request) -> ExplainOut:
+        """Score plus the top SHAP drivers for this appointment."""
+        state = request.app.state
+        features = body.to_features()
+        features.pop("n", None)
+        drivers = top_drivers(state.bundle, features, n=body.n, explainer=state.explainer)
+        return ExplainOut(**_score(state, features).model_dump(), drivers=drivers)
+
+    return app
