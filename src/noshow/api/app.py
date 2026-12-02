@@ -79,7 +79,7 @@ def create_app(model_dir: str | Path | None = None, log_path: str | Path | None 
 
     app = FastAPI(
         title="No-show risk API",
-        version="0.1.0",
+        version="1.0.0",
         description="Decision support only, not diagnosis.",
         lifespan=lifespan,
     )
