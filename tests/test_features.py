@@ -7,7 +7,13 @@ import pandas as pd
 from noshow.config import TARGET
 from noshow.data.clean import clean_appointments
 from noshow.data.load import load_raw
-from noshow.features.build import FEATURES, ID_COLUMNS, add_prior_history, build_features
+from noshow.features.build import (
+    FEATURES,
+    ID_COLUMNS,
+    add_lead_ge_3d,
+    add_prior_history,
+    build_features,
+)
 
 
 def _history_frame(rows: list[tuple]) -> pd.DataFrame:
@@ -93,3 +99,23 @@ def test_build_features_schema(raw_csv):
     # the 04-29 outcome is not known when the second is scheduled
     p1 = feats[feats["patient_id"] == 1].sort_values("appointment_day")
     assert p1["prior_appointments"].tolist() == [0, 0]
+
+
+def test_lead_ge_3d_boundaries():
+    s = pd.Series([0, 1, 2, 3, 4, 30], index=[10, 11, 12, 13, 14, 15])
+    out = add_lead_ge_3d(s)
+    assert out.tolist() == [0, 0, 0, 1, 1, 1]  # 2 days -> 0, 3 days -> 1
+    assert out.dtype == "int8"
+    assert out.index.equals(s.index)
+
+
+def test_lead_ge_3d_in_built_features(raw_csv):
+    feats = build_features(clean_appointments(load_raw(raw_csv)))
+    assert "lead_ge_3d" in FEATURES
+    pd.testing.assert_series_equal(
+        feats["lead_ge_3d"],
+        (feats["appointment_day"].dt.normalize() - feats["scheduled_day"].dt.normalize())
+        .dt.days.ge(3)
+        .astype("int8"),
+        check_names=False,
+    )

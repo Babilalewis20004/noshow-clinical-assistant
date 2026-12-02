@@ -13,6 +13,7 @@ ID_COLUMNS: list[str] = ["patient_id", "appointment_id", "scheduled_day", "appoi
 NUMERIC_FEATURES: list[str] = [
     "age",
     "lead_time_days",
+    "lead_ge_3d",
     "scholarship",
     "hypertension",
     "diabetes",
@@ -26,6 +27,26 @@ NUMERIC_FEATURES: list[str] = [
 ]
 CATEGORICAL_FEATURES: list[str] = ["gender", "age_band", "appointment_weekday", "neighbourhood"]
 FEATURES: list[str] = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+
+
+LEAD_THRESHOLD_DAYS: int = 3
+"""In this dataset SMS reminders only ever appear when lead time is at least this many days."""
+
+
+def add_lead_ge_3d(lead_time_days: pd.Series) -> pd.Series:
+    """Binary flag: 1 if the appointment is booked 3 or more days ahead, else 0.
+
+    Reminder SMSs are only sent for appointments at least 3 days out (see
+    ``docs/features.md``), so this flag lets the model separate "no reminder because the
+    visit is imminent" from "no reminder although one was eligible".
+
+    Args:
+        lead_time_days: Whole days between scheduling date and appointment date.
+
+    Returns:
+        ``int8`` series of 0/1 with the same index.
+    """
+    return (lead_time_days >= LEAD_THRESHOLD_DAYS).astype("int8")
 
 
 def add_prior_history(df: pd.DataFrame) -> pd.DataFrame:
@@ -87,4 +108,5 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     )
     out["appointment_weekday"] = out["appointment_day"].dt.day_name()
     out["has_handicap"] = (out["handicap"] > 0).astype("int8")
+    out["lead_ge_3d"] = add_lead_ge_3d(out["lead_time_days"])
     return out[[*ID_COLUMNS, TARGET, *FEATURES]].reset_index(drop=True)
