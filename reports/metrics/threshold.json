@@ -1,0 +1,79 @@
+{
+  "slice": "val_a",
+  "n": 16260,
+  "base_rate": 0.20645756457564576,
+  "score": "raw LightGBM probability (uncalibrated; calibration is monotone)",
+  "rule": "highest score cut with recall >= 0.6 on val_a",
+  "rationale": "Reminders and outreach calls are limited by staff time, so the natural levers are the share of appointments flagged (workload) and the share of real no-shows reached (recall). The operating point is the highest score cut that still reaches a recall of 60% on val_a, i.e. the smallest workload that reaches at least 60% of the patients who go on to miss. Flagging triggers supportive actions only (reminders, transport help), so false alarms are cheap and missed no-shows are the costlier error. Precision stays low because the base rate is ~20%.",
+  "chosen": {
+    "threshold": 0.2858453128022984,
+    "precision": 0.3636527702580762,
+    "recall": 0.600238308013107,
+    "flag_rate": 0.3407749077490775,
+    "n_flagged": 5541
+  },
+  "candidates": {
+    "by_recall_target": [
+      {
+        "recall_target": 0.5,
+        "threshold": 0.31435387333131865,
+        "precision": 0.375195530726257,
+        "recall": 0.5001489425081919,
+        "flag_rate": 0.2752152521525215,
+        "n_flagged": 4475
+      },
+      {
+        "recall_target": 0.6,
+        "threshold": 0.2858453128022984,
+        "precision": 0.3636527702580762,
+        "recall": 0.600238308013107,
+        "flag_rate": 0.3407749077490775,
+        "n_flagged": 5541
+      },
+      {
+        "recall_target": 0.7,
+        "threshold": 0.2550100415934989,
+        "precision": 0.3481997332938213,
+        "recall": 0.7000297885016383,
+        "flag_rate": 0.41506765067650675,
+        "n_flagged": 6749
+      }
+    ],
+    "by_top_fraction": [
+      {
+        "top_fraction": 0.1,
+        "threshold": 0.4083211972457813,
+        "precision": 0.43050430504305043,
+        "recall": 0.20851951146857314,
+        "flag_rate": 0.1,
+        "n_flagged": 1626
+      },
+      {
+        "top_fraction": 0.2,
+        "threshold": 0.3512971521053984,
+        "precision": 0.3942189421894219,
+        "recall": 0.3818885910038725,
+        "flag_rate": 0.2,
+        "n_flagged": 3252
+      },
+      {
+        "top_fraction": 0.3,
+        "threshold": 0.3028984949008037,
+        "precision": 0.3714637146371464,
+        "recall": 0.5397676496872207,
+        "flag_rate": 0.3,
+        "n_flagged": 4878
+      }
+    ]
+  },
+  "lightgbm_params": {
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "n_estimators": 100,
+    "min_child_samples": 200,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 10.0
+  },
+  "plot": "docs/pr_curve.png",
+  "seed": 42
+}
