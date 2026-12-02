@@ -1,0 +1,53 @@
+{
+  "comparison_fit": {
+    "fit_slice": "val_b before 2016-06-01",
+    "n_fit": 4279,
+    "held_out_slice": "val_b from 2016-06-01",
+    "n_held_out": 4464
+  },
+  "held_out": {
+    "raw": {
+      "brier": 0.13633793525371957,
+      "log_loss": 0.42255818880879414,
+      "ece": 0.027763547023502658,
+      "mean_predicted": 0.2084509563809481,
+      "observed_rate": 0.18189964157706093
+    },
+    "isotonic": {
+      "brier": 0.13602230850948635,
+      "log_loss": 0.42128141838548244,
+      "ece": 0.02064994154971732,
+      "mean_predicted": 0.17302895710325233,
+      "observed_rate": 0.18189964157706093
+    },
+    "platt": {
+      "brier": 0.1357233267281105,
+      "log_loss": 0.42161905885138073,
+      "ece": 0.024725420961745324,
+      "mean_predicted": 0.1707571530448802,
+      "observed_rate": 0.18189964157706093
+    }
+  },
+  "winner": "platt",
+  "winner_rule": "lower Brier on the held-out later day; differences under 0.0001 count as a tie and go to Platt (fewer parameters)",
+  "final_calibrator_fit_slice": "all of val_b",
+  "n_final_fit": 8743,
+  "val_a_out_of_sample_check": {
+    "raw": {
+      "brier": 0.14333830155362962,
+      "log_loss": 0.4371719405524615,
+      "ece": 0.011157258601420427,
+      "mean_predicted": 0.2128349939008526,
+      "observed_rate": 0.20645756457564576
+    },
+    "platt": {
+      "brier": 0.14456391154045442,
+      "log_loss": 0.440073818950136,
+      "ece": 0.030464105765767694,
+      "mean_predicted": 0.17977449454336966,
+      "observed_rate": 0.20645756457564576
+    }
+  },
+  "plot": "docs/reliability.png",
+  "seed": 42
+}

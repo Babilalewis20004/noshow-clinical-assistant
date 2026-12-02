@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
+
+from noshow.config import TARGET
+from noshow.features.build import FEATURES
 
 RAW_COLUMNS = [
     "PatientId",
@@ -46,3 +50,44 @@ def raw_csv(tmp_path: Path) -> Path:
     path = tmp_path / "raw.csv"
     pd.DataFrame(rows, columns=RAW_COLUMNS).to_csv(path, index=False)
     return path
+
+
+FAST_PARAMS = {
+    "num_leaves": 7,
+    "learning_rate": 0.1,
+    "n_estimators": 20,
+    "min_child_samples": 20,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 0.0,
+}
+
+
+def _synth(n_days: int = 20, per_day: int = 40, seed: int = 0) -> pd.DataFrame:
+    """Synthetic feature table where lead time drives no-show."""
+    rng = np.random.default_rng(seed)
+    days = pd.date_range("2016-05-01", periods=n_days)
+    n = n_days * per_day
+    df = pd.DataFrame({"appointment_day": np.repeat(days.to_numpy(), per_day)})
+    for c in FEATURES:
+        df[c] = rng.integers(0, 2, n)
+    df["lead_time_days"] = rng.integers(0, 30, n)
+    df["age"] = rng.integers(0, 90, n)
+    df["gender"] = rng.choice(["F", "M"], n)
+    df["age_band"] = rng.choice(["0-17", "18-34", "65+"], n)
+    df["appointment_weekday"] = rng.choice(["Monday", "Tuesday"], n)
+    df["neighbourhood"] = rng.choice(["A", "B", "C"], n)
+    p = 0.1 + 0.6 * (df["lead_time_days"] > 15)
+    df[TARGET] = (rng.random(n) < p).astype(int)
+    return df
+
+
+@pytest.fixture
+def synth():
+    """Factory for small synthetic feature tables: ``synth(n_days, per_day, seed)``."""
+    return _synth
+
+
+@pytest.fixture
+def fast_params() -> dict:
+    """Tiny LightGBM config for quick tests."""
+    return dict(FAST_PARAMS)

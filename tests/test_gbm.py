@@ -3,43 +3,14 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from noshow.config import TARGET
 from noshow.features.build import CATEGORICAL_FEATURES, FEATURES
 from noshow.models import gbm
 
-FAST = {
-    "num_leaves": 7,
-    "learning_rate": 0.1,
-    "n_estimators": 20,
-    "min_child_samples": 20,
-    "colsample_bytree": 1.0,
-    "reg_lambda": 0.0,
-}
 
-
-def synth(n_days: int = 20, per_day: int = 40, seed: int = 0) -> pd.DataFrame:
-    """Synthetic feature table where lead time drives no-show."""
-    rng = np.random.default_rng(seed)
-    days = pd.date_range("2016-05-01", periods=n_days)
-    n = n_days * per_day
-    df = pd.DataFrame({"appointment_day": np.repeat(days.to_numpy(), per_day)})
-    for c in FEATURES:
-        df[c] = rng.integers(0, 2, n)
-    df["lead_time_days"] = rng.integers(0, 30, n)
-    df["age"] = rng.integers(0, 90, n)
-    df["gender"] = rng.choice(["F", "M"], n)
-    df["age_band"] = rng.choice(["0-17", "18-34", "65+"], n)
-    df["appointment_weekday"] = rng.choice(["Monday", "Tuesday"], n)
-    df["neighbourhood"] = rng.choice(["A", "B", "C"], n)
-    p = 0.1 + 0.6 * (df["lead_time_days"] > 15)
-    df[TARGET] = (rng.random(n) < p).astype(int)
-    return df
-
-
-def test_day_forward_splits_whole_days_and_ordered():
+def test_day_forward_splits_whole_days_and_ordered(synth):
     df = synth()
     shuffled = df.sample(frac=1, random_state=1).reset_index(drop=True)
     folds = list(gbm.day_forward_splits(shuffled["appointment_day"], n_splits=4))
@@ -51,7 +22,7 @@ def test_day_forward_splits_whole_days_and_ordered():
         assert set(day[tr]).isdisjoint(set(day[va]))
 
 
-def test_day_forward_splits_expand_and_too_few_days():
+def test_day_forward_splits_expand_and_too_few_days(synth):
     df = synth()
     sizes = [len(tr) for tr, _ in gbm.day_forward_splits(df["appointment_day"])]
     assert sizes == sorted(sizes) and len(set(sizes)) == len(sizes)
@@ -68,7 +39,7 @@ def test_sample_configs_seeded_distinct_in_space():
             assert v in gbm.SEARCH_SPACE[k]
 
 
-def test_prepare_features_handles_unseen_levels():
+def test_prepare_features_handles_unseen_levels(synth):
     df = synth()
     levels = gbm.category_levels(df)
     new = df.head(5).copy()
@@ -79,20 +50,20 @@ def test_prepare_features_handles_unseen_levels():
     assert set(CATEGORICAL_FEATURES) <= set(X.select_dtypes("category").columns)
 
 
-def test_fit_deterministic_and_learns_signal():
+def test_fit_deterministic_and_learns_signal(synth, fast_params):
     train, val = synth(seed=0), synth(seed=1)
-    m1, lv = gbm.fit_model(train, FAST)
-    m2, _ = gbm.fit_model(train, FAST)
+    m1, lv = gbm.fit_model(train, fast_params)
+    m2, _ = gbm.fit_model(train, fast_params)
     p1, p2 = gbm.score(m1, val, lv), gbm.score(m2, val, lv)
     assert np.array_equal(p1, p2)
     assert gbm.basic_metrics(val[TARGET].to_numpy(), p1)["roc_auc"] > 0.7
 
 
-def test_cross_validate_and_compare_use_only_given_frames():
+def test_cross_validate_and_compare_use_only_given_frames(synth, fast_params):
     train, val = synth(seed=0), synth(seed=2)
-    cv = gbm.cross_validate(train, FAST, gbm.category_levels(train))
+    cv = gbm.cross_validate(train, fast_params, gbm.category_levels(train))
     assert len(cv["cv_pr_auc"]) == gbm.N_SPLITS
-    out = gbm.compare_on_validation(train, val, FAST)
+    out = gbm.compare_on_validation(train, val, fast_params)
     assert set(out) >= {"logistic_regression", "lightgbm"}
     assert 0 < out["lightgbm"]["brier_uncalibrated"] < 0.5
 

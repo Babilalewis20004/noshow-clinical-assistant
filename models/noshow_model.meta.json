@@ -1,0 +1,66 @@
+{
+  "description": "No-show risk model (decision support only). LightGBM + calibration.",
+  "lightgbm_params": {
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "n_estimators": 100,
+    "min_child_samples": 200,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 10.0
+  },
+  "trained_on": {
+    "slice": "train_core",
+    "n": 63532,
+    "date_range": [
+      "2016-04-29",
+      "2016-05-19"
+    ]
+  },
+  "calibrated_on": {
+    "slice": "val_b",
+    "n": 8743
+  },
+  "threshold_chosen_on": {
+    "slice": "val_a",
+    "rule": "highest score cut with recall >= 0.6 on val_a"
+  },
+  "prediction_point": "after reminder scheduling (sms_received must be known)",
+  "metric_files": [
+    "reports/metrics/gbm.json",
+    "reports/metrics/threshold.json",
+    "reports/metrics/calibration.json"
+  ],
+  "model_file": "noshow_model.joblib",
+  "sha256": "6333509e0c81ad6e995c13b3ed7dc48188dcb3385dd04c55177a9251c9826ebb",
+  "version": "noshow-lgbm-6333509e0c81",
+  "features": [
+    "age",
+    "lead_time_days",
+    "lead_ge_3d",
+    "scholarship",
+    "hypertension",
+    "diabetes",
+    "alcoholism",
+    "has_handicap",
+    "sms_received",
+    "prior_appointments",
+    "prior_no_shows",
+    "prior_no_show_rate",
+    "has_prior_history",
+    "gender",
+    "age_band",
+    "appointment_weekday",
+    "neighbourhood"
+  ],
+  "threshold_raw_score": 0.2858453128022984,
+  "calibrator": "platt",
+  "seed": 42,
+  "environment": {
+    "python": "3.11.0",
+    "lightgbm": "4.7.0",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0"
+  }
+}
