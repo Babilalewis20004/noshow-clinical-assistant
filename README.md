@@ -1,5 +1,7 @@
 # No-Show Risk + Clinical Assistant
 
+[![CI](https://github.com/Babilalewis20004/noshow-clinical-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/Babilalewis20004/noshow-clinical-assistant/actions/workflows/ci.yml)
+
 > **Decision support only. Not a diagnostic tool.** Built on public, synthetic-safe data for portfolio purposes.
 
 End-to-end ML mini-platform that predicts appointment no-show risk, explains each prediction, monitors drift, and exposes everything through an API and a small clinical-assistant UI.
