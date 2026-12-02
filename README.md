@@ -136,7 +136,7 @@ See the tree in `docs/structure.md`.
 
 ## Data governance
 
-- No real patient data is used. A real deployment would need a DPIA, lawful basis under UK GDPR, data minimisation, role-based access, audit logging, and alignment with the NHS Data Security and Protection Toolkit (DSPT).
+- No real patient data is used. A real deployment would need a DPIA, lawful basis under UK GDPR, data minimisation, role-based access, audit logging, and alignment with the NHS Data Security and Protection Toolkit (DSPT). Details, DPIA screening notes and the age-gap finding are in [`docs/ethics_and_governance.md`](docs/ethics_and_governance.md); none of those assessments has been carried out.
 
 ## Process
 

@@ -110,6 +110,7 @@ Removing `sms_received`, `lead_ge_3d` or both changed test ROC-AUC by at most 0.
 - Using age and neighbourhood as inputs is a policy decision; neighbourhood may proxy for socio-economic status. A real deployment needs an equality impact assessment.
 - Real use would need a DPIA, a lawful basis under UK GDPR, data minimisation, role-based access, audit logging and alignment with the NHS Data Security and Protection Toolkit.
 - Staff should be told the score is a prompt for judgement, with its drivers and limits visible, and should be able to ignore it.
+- Fuller write-up (UK GDPR, DPIA screening, data minimisation, DSPT awareness, the age gap): `docs/ethics_and_governance.md`.
 
 ## Reproducing
 
