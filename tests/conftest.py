@@ -91,3 +91,24 @@ def synth():
 def fast_params() -> dict:
     """Tiny LightGBM config for quick tests."""
     return dict(FAST_PARAMS)
+
+
+@pytest.fixture(scope="session")
+def api_model_dir(tmp_path_factory) -> Path:
+    """A tiny model bundle saved through the real artifact code (no Kaggle data needed)."""
+    from noshow.models import artifact, calibrate, gbm
+
+    train = _synth(seed=0)
+    model, levels = gbm.fit_model(train, dict(FAST_PARAMS))
+    raw = gbm.score(model, train, levels)
+    bundle = {
+        "model": model,
+        "levels": levels,
+        "calibrator": calibrate.make_calibrator("platt").fit(raw, train[TARGET].to_numpy()),
+        "calibrator_name": "platt",
+        "threshold": float(np.quantile(raw, 0.7)),
+        "features": list(FEATURES),
+    }
+    out = tmp_path_factory.mktemp("api_model")
+    artifact.save_artifact(bundle, {"description": "synthetic test model"}, out)
+    return out
