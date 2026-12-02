@@ -87,6 +87,7 @@ See the tree in `docs/structure.md`.
 - Dataset is from one region/time period and may not generalise to NHS settings.
 - Labels reflect attendance, not clinical need; the model must not be used to deprioritise patients.
 - Risk scores should trigger supportive actions (reminders, transport help), never penalties.
+- The model depends on the source clinic's reminder policy: SMS reminders only appear for appointments booked 3+ days ahead, so `sms_received` is entangled with lead time and must not be read as the effect of reminders. Predictions assume scoring after reminder scheduling, and a site with a different reminder schedule would need the model reviewed and retrained (see `docs/features.md`).
 - Residual fairness gaps are documented above and should be reviewed before any real use.
 - RAG answers are limited to retrieved NICE guidance and cite sources; out-of-scope questions are refused.
 
