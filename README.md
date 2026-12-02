@@ -12,12 +12,13 @@ Missed appointments waste clinical capacity and delay care. This project predict
 
 ## Results
 
-| Model | ROC-AUC | PR-AUC | Recall @ threshold | Brier (calibrated) |
-|---|---|---|---|---|
-| Logistic regression (baseline) | 0.699 | 0.323 | 0.370 (top 20% flagged, provisional) | _X_ |
-| LightGBM / XGBoost | _X_ | _X_ | _X_ | _X_ |
+| Model | ROC-AUC | PR-AUC | Recall @ threshold | Brier (raw) | Brier (calibrated) |
+|---|---|---|---|---|---|
+| Logistic regression (baseline) | 0.699 | 0.323 | 0.370 | 0.1397 | _X_ |
+| LightGBM / XGBoost | _X_ | _X_ | _X_ | _X_ | _X_ |
 
-- Baseline Brier score before calibration: 0.1397 (constant base-rate predictor: 0.1508). The calibrated Brier column above is filled in Sprint 2.
+- Recall is measured at the top 20% of scores flagged, until Sprint 2 sets a validated threshold.
+- Brier reference: a constant base-rate predictor scores 0.1508 (lower is better).
 - Time-based split: train on appointments before `<date>`, test on after.
 - Calibration: `<isotonic/Platt>`, reliability plot in `docs/`.
 - Top drivers (SHAP): `<lead time, prior no-shows, SMS reminder, ...>`
