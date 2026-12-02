@@ -107,6 +107,8 @@ The UI's Guidance tab answers questions from a small, illustrative set of public
 python -m noshow.rag.ingest --accept-nice-terms   # or: docker compose run --rm ingest --accept-nice-terms
 ```
 
+RAG evaluation (20-question smoke test, `docs/rag.md`, `reports/metrics/rag_eval.json`): refusal rules alone refuse 7 of 9 expected-refusal questions; citation accuracy on the full pipeline is _X_ until the index is built and `python -m noshow.rag.eval` is run.
+
 The default answer mode is extractive (cited passages, no LLM). A local Ollama model is opt-in via `NOSHOW_LLM_BACKEND=ollama`. No API keys are used.
 
 ## Monitoring

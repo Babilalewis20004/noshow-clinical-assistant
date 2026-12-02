@@ -24,3 +24,6 @@ models/*.joblib
 logs/
 .coverage
 htmlcov/
+
+# Hand-filled RAG spot-check sheet (local)
+reports/rag_eval_review.csv
