@@ -1,0 +1,16 @@
+# API only for now; the UI arrives in Sprint 4.
+# Build the model first (needs the Kaggle CSV in data/raw/): see README "Quick start".
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      NOSHOW_MODEL_DIR: /app/models
+    volumes:
+      - ./models:/app/models:ro
+      - ./logs:/app/logs
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

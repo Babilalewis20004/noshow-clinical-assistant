@@ -52,20 +52,30 @@ Client/UI (Streamlit/React) <-> FastAPI (/predict, /explain, /health)
 
 ## Quick start
 
+The model binary and data are gitignored, so build the model first (needs the Kaggle CSV in `data/raw/`), then start the API in Docker. The image does not contain the model or any data; `./models` is mounted read-only.
+
 ```bash
 git clone https://github.com/Babilalewis20004/noshow-clinical-assistant.git
 cd noshow-clinical-assistant
-docker compose up --build
-# API:  http://localhost:8000/docs
-# UI:   http://localhost:8501
-```
-
-Local development:
-
-```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest
+
+# 1. Build the model (see docs/model_card.md "Reproducing" for the full list)
+python -m noshow.split
+python -m noshow.models.gbm
+python -m noshow.models.threshold
+python -m noshow.models.artifact      # writes models/noshow_model.joblib + .meta.json
+
+# 2. Run the API in Docker
+docker compose up --build
+# API docs: http://localhost:8000/docs   (UI arrives in Sprint 4)
+```
+
+Local development without Docker:
+
+```bash
+ruff check . && ruff format --check . && pytest
+uvicorn noshow.api.app:create_app --factory
 ```
 
 Data: download the Kaggle "Medical Appointment No Shows" dataset into `data/raw/`.

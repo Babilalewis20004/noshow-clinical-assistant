@@ -8,6 +8,7 @@ which refuses a binary whose SHA-256 does not match its metadata. Run with::
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -43,20 +44,22 @@ def _score(state: Any, features: dict[str, Any]) -> PredictOut:
     )
 
 
-def create_app(model_dir: str | Path = artifact.MODEL_DIR) -> FastAPI:
+def create_app(model_dir: str | Path | None = None) -> FastAPI:
     """Build the application.
 
     Args:
-        model_dir: Directory holding the model binary and metadata.
+        model_dir: Directory holding the model binary and metadata. Defaults to the
+            ``NOSHOW_MODEL_DIR`` environment variable, else the repo's ``models/``.
 
     Returns:
         A FastAPI app. The model loads (and is hash-checked) when the app starts; a
         mismatch makes startup fail.
     """
+    directory = model_dir or os.environ.get("NOSHOW_MODEL_DIR") or artifact.MODEL_DIR
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.bundle, app.state.meta = artifact.load_artifact(model_dir)
+        app.state.bundle, app.state.meta = artifact.load_artifact(directory)
         app.state.explainer = make_explainer(app.state.bundle)
         yield
 
