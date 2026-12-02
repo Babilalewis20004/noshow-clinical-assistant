@@ -17,6 +17,7 @@ from typing import Any
 import pandas as pd
 from fastapi import FastAPI, Request
 
+from noshow.api.prediction_log import PredictionLogger
 from noshow.api.schemas import (
     AppointmentIn,
     ExplainOut,
@@ -34,22 +35,34 @@ THRESHOLD_NOTE = (
 )
 
 
-def _score(state: Any, features: dict[str, Any]) -> PredictOut:
+def _score(state: Any, endpoint: str, features: dict[str, Any]) -> PredictOut:
+    """Score one appointment and append it to the prediction log."""
     res = artifact.predict(state.bundle, pd.DataFrame([features]))
-    return PredictOut(
+    out = PredictOut(
         probability=float(res["calibrated_probability"].iloc[0]),
         flagged=bool(res["flagged"].iloc[0]),
         model_version=state.meta["version"],
         threshold_note=THRESHOLD_NOTE,
     )
+    state.pred_log.log(
+        endpoint,
+        out.model_version,
+        {k: features[k] for k in state.bundle["features"]},
+        float(res["raw_score"].iloc[0]),
+        out.probability,
+        out.flagged,
+    )
+    return out
 
 
-def create_app(model_dir: str | Path | None = None) -> FastAPI:
+def create_app(model_dir: str | Path | None = None, log_path: str | Path | None = None) -> FastAPI:
     """Build the application.
 
     Args:
         model_dir: Directory holding the model binary and metadata. Defaults to the
             ``NOSHOW_MODEL_DIR`` environment variable, else the repo's ``models/``.
+        log_path: Prediction log file. Defaults to ``NOSHOW_LOG_PATH``, else
+            ``logs/predictions.jsonl``.
 
     Returns:
         A FastAPI app. The model loads (and is hash-checked) when the app starts; a
@@ -61,6 +74,7 @@ def create_app(model_dir: str | Path | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.bundle, app.state.meta = artifact.load_artifact(directory)
         app.state.explainer = make_explainer(app.state.bundle)
+        app.state.pred_log = PredictionLogger(log_path)
         yield
 
     app = FastAPI(
@@ -79,7 +93,7 @@ def create_app(model_dir: str | Path | None = None) -> FastAPI:
     @app.post("/predict", response_model=PredictOut)
     def predict(body: AppointmentIn, request: Request) -> PredictOut:
         """Calibrated no-show probability and flag at the validated threshold."""
-        return _score(request.app.state, body.to_features())
+        return _score(request.app.state, "/predict", body.to_features())
 
     @app.post("/explain", response_model=ExplainOut)
     def explain(body: ExplainRequest, request: Request) -> ExplainOut:
@@ -88,6 +102,6 @@ def create_app(model_dir: str | Path | None = None) -> FastAPI:
         features = body.to_features()
         features.pop("n", None)
         drivers = top_drivers(state.bundle, features, n=body.n, explainer=state.explainer)
-        return ExplainOut(**_score(state, features).model_dump(), drivers=drivers)
+        return ExplainOut(**_score(state, "/explain", features).model_dump(), drivers=drivers)
 
     return app

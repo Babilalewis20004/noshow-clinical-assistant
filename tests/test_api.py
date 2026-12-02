@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from noshow.api.app import create_app
+from noshow.api.prediction_log import read_log
 from noshow.api.schemas import NOTICE
+from noshow.features.build import FEATURES
 
 PAYLOAD = {
     "age": 24,
@@ -29,8 +32,13 @@ PAYLOAD = {
 
 
 @pytest.fixture(scope="module")
-def client(api_model_dir):
-    with TestClient(create_app(api_model_dir)) as c:
+def log_file(tmp_path_factory):
+    return tmp_path_factory.mktemp("logs") / "predictions.jsonl"
+
+
+@pytest.fixture(scope="module")
+def client(api_model_dir, log_file):
+    with TestClient(create_app(api_model_dir, log_path=log_file)) as c:
         yield c
 
 
@@ -133,3 +141,40 @@ def test_startup_refuses_tampered_model(api_model_dir, tmp_path):
     f.write_bytes(f.read_bytes() + b"x")
     with pytest.raises(ValueError, match="hash"), TestClient(create_app(d)):
         pass
+
+
+def test_predictions_are_logged_without_identifiers(api_model_dir, tmp_path):
+    log = tmp_path / "p.jsonl"
+    with TestClient(create_app(api_model_dir, log_path=log)) as c:
+        p = c.post("/predict", json=PAYLOAD).json()
+        c.post("/explain", json=PAYLOAD)
+        c.post("/predict", json={**PAYLOAD, "age": 500})  # rejected: not logged
+        c.get("/health")  # not logged
+    rows = read_log(log)
+    assert [r["endpoint"] for r in rows] == ["/predict", "/explain"]
+    r = rows[0]
+    assert set(r) == {
+        "timestamp", "endpoint", "model_version", "features", "raw_score", "probability", "flagged"
+    }  # fmt: skip
+    assert set(r["features"]) == set(FEATURES)
+    assert r["probability"] == p["probability"] and r["flagged"] == p["flagged"]
+    assert r["model_version"] == p["model_version"]
+    assert r["timestamp"].endswith("+00:00")
+    text = log.read_text()
+    for banned in ("patient", "name", "appointment_id", "Jane"):
+        assert banned not in text.replace("neighbourhood", "")
+
+
+def test_log_failure_does_not_break_prediction(api_model_dir, tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")  # a file where a directory is needed -> OSError on write
+    with TestClient(create_app(api_model_dir, log_path=blocker / "p.jsonl")) as c:
+        assert c.post("/predict", json=PAYLOAD).status_code == 200
+
+
+def test_log_path_from_env(api_model_dir, tmp_path, monkeypatch):
+    log = tmp_path / "env.jsonl"
+    monkeypatch.setenv("NOSHOW_LOG_PATH", str(log))
+    with TestClient(create_app(api_model_dir)) as c:
+        c.post("/predict", json=PAYLOAD)
+    assert Path(log).exists() and len(read_log(log)) == 1

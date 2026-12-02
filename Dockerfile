@@ -17,7 +17,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 appuser
 COPY --from=build /opt/venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 NOSHOW_MODEL_DIR=/app/models
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 NOSHOW_MODEL_DIR=/app/models NOSHOW_LOG_PATH=/app/logs/predictions.jsonl
 WORKDIR /app
 RUN mkdir -p /app/models /app/logs && chown appuser /app/logs
 USER appuser

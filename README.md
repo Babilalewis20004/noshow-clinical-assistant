@@ -101,7 +101,7 @@ curl -X POST localhost:8000/predict -H "content-type: application/json" -d '{"ag
 
 ## Monitoring
 
-- Every prediction is logged (inputs, score, model version, timestamp).
+- Every `/predict` and `/explain` call is appended to `logs/predictions.jsonl` (timestamp, model version, model inputs, score, flag; override with `NOSHOW_LOG_PATH`). No names or IDs are accepted by the API, so none are logged. Exact age and neighbourhood can still be quasi-identifiers: treat the log as sensitive.
 - Scheduled drift report (PSI / Evidently) compares live inputs to training data.
 
 ## Project structure
