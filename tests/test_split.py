@@ -9,7 +9,15 @@ import pandas as pd
 import pytest
 
 from noshow.config import TARGET
-from noshow.split import find_cutoff_date, load_splits, save_splits, time_split
+from noshow.split import (
+    find_cutoff_date,
+    load_slices,
+    load_splits,
+    save_slices,
+    save_splits,
+    time_split,
+    time_split_three,
+)
 
 
 @pytest.fixture
@@ -74,3 +82,38 @@ def test_save_and_load_roundtrip(feats, tmp_path):
     pd.testing.assert_frame_equal(train, tr2)
     pd.testing.assert_frame_equal(test, te2)
     assert json.loads((tmp_path / "split_manifest.json").read_text())["cutoff_date"]
+
+
+def test_three_way_strictly_ordered_whole_days(feats):
+    slices, m = time_split_three(feats)
+    order = ["train_core", "val_a", "val_b", "test"]
+    for a, b in zip(order, order[1:], strict=False):
+        assert slices[a]["appointment_day"].max() < slices[b]["appointment_day"].min()
+        assert set(slices[a]["appointment_day"]).isdisjoint(set(slices[b]["appointment_day"]))
+    assert sum(len(v) for v in slices.values()) == len(feats)
+    assert m["slice_order_strict"] is True
+
+
+def test_three_way_test_matches_two_way_and_fractions(feats):
+    slices, m = time_split_three(feats)
+    train, test, _ = time_split(feats)
+    assert slices["test"].equals(test)
+    val_n = len(slices["val_a"]) + len(slices["val_b"])
+    assert val_n / len(train) == pytest.approx(0.3, abs=0.04)
+    assert len(slices["val_b"]) / val_n == pytest.approx(0.4, abs=0.1)
+    assert m["slices"]["val_b"]["n"] == len(slices["val_b"])
+    assert pd.Timestamp(m["val_cutoff_date"]) == slices["val_a"]["appointment_day"].min()
+    assert pd.Timestamp(m["calib_cutoff_date"]) == slices["val_b"]["appointment_day"].min()
+
+
+def test_three_way_deterministic_and_roundtrip(feats, tmp_path):
+    a, ma = time_split_three(feats)
+    b, mb = time_split_three(feats.sample(frac=1, random_state=3).reset_index(drop=True))
+    assert ma == mb
+    save_slices(a, ma, tmp_path)
+    loaded = load_slices(tmp_path)
+    for k in a:
+        pd.testing.assert_frame_equal(loaded[k], a[k])
+    train, test = load_splits(tmp_path)
+    assert len(train) + len(test) == len(feats)
+    assert json.loads((tmp_path / "split_manifest.json").read_text())["slice_usage"]

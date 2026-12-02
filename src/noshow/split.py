@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 TRAIN_FILE = "train.parquet"
 TEST_FILE = "test.parquet"
+TRAIN_CORE_FILE = "train_core.parquet"
+VAL_A_FILE = "val_a.parquet"
+VAL_B_FILE = "val_b.parquet"
 MANIFEST_FILE = "split_manifest.json"
 
 
@@ -134,12 +137,135 @@ def load_splits(in_dir: str | Path = PROCESSED_DIR) -> tuple[pd.DataFrame, pd.Da
     return pd.read_parquet(d / TRAIN_FILE), pd.read_parquet(d / TEST_FILE)
 
 
+def _slice_summary(df: pd.DataFrame) -> dict[str, Any]:
+    day = df["appointment_day"].dt.normalize()
+    return {
+        "n": len(df),
+        "date_range": [str(day.min().date()), str(day.max().date())],
+        "no_show_rate": round(float(df[TARGET].mean()), 4),
+    }
+
+
+def split_by_fraction(
+    df: pd.DataFrame, later_fraction: float
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Timestamp]:
+    """Split ``df`` into an earlier and a later part by whole appointment days.
+
+    Args:
+        df: Frame with ``appointment_day``.
+        later_fraction: Target share of rows in the later part, in (0, 1).
+
+    Returns:
+        ``(earlier, later, cutoff)``; ``earlier`` is strictly before ``cutoff``.
+
+    Raises:
+        ValueError: If either part would be empty.
+    """
+    cut = find_cutoff_date(df, later_fraction)
+    day = df["appointment_day"].dt.normalize()
+    earlier = df[day < cut].reset_index(drop=True)
+    later = df[day >= cut].reset_index(drop=True)
+    if earlier.empty or later.empty:
+        raise ValueError(f"Cutoff {cut.date()} leaves an empty part")
+    return earlier, later, cut
+
+
+def time_split_three(
+    df: pd.DataFrame,
+    test_fraction: float = 0.2,
+    val_fraction: float = 0.3,
+    calib_fraction: float = 0.4,
+) -> tuple[dict[str, pd.DataFrame], dict[str, Any]]:
+    """Split into train_core, val_a, val_b and test, all by whole appointment days.
+
+    The test set is the same as :func:`time_split` produces (so the baseline stays
+    reproducible). The original training period is cut further: the last
+    ``val_fraction`` of its rows become the validation slice, which is itself cut into
+    ``val_a`` (model selection and threshold) and ``val_b`` (calibration, the last
+    ``calib_fraction`` of validation rows). Slices never overlap in time and are strictly
+    ordered ``train_core < val_a < val_b < test``.
+
+    Args:
+        df: Feature table with ``appointment_day``, ``patient_id`` and the target.
+        test_fraction: Target test share (see :func:`time_split`).
+        val_fraction: Target share of the original training rows used for validation.
+        calib_fraction: Target share of validation rows used as the calibration slice.
+
+    Returns:
+        ``(slices, manifest)``; ``slices`` has keys ``train_core``, ``val_a``, ``val_b``,
+        ``test``. The manifest extends the :func:`time_split` manifest.
+
+    Raises:
+        ValueError: If any slice would be empty or slices are not strictly ordered.
+    """
+    train, test, manifest = time_split(df, test_fraction=test_fraction)
+    train_core, val, val_cut = split_by_fraction(train, val_fraction)
+    val_a, val_b, calib_cut = split_by_fraction(val, calib_fraction)
+    slices = {"train_core": train_core, "val_a": val_a, "val_b": val_b, "test": test}
+    days = {k: v["appointment_day"].dt.normalize() for k, v in slices.items()}
+    order = ["train_core", "val_a", "val_b", "test"]
+    for earlier, later in zip(order, order[1:], strict=False):
+        if not days[earlier].max() < days[later].min():
+            raise ValueError(f"{earlier} and {later} overlap in time")
+    manifest["val_cutoff_date"] = str(val_cut.date())
+    manifest["calib_cutoff_date"] = str(calib_cut.date())
+    manifest["slices"] = {k: _slice_summary(v) for k, v in slices.items()}
+    manifest["slice_order_strict"] = True
+    manifest["slice_usage"] = {
+        "train_core": "fit and time-aware CV tuning",
+        "val_a": "model comparison and threshold selection",
+        "val_b": "calibration fit and calibrator comparison",
+        "test": "final reporting only; never tuning, thresholds or calibration",
+    }
+    return slices, manifest
+
+
+def save_slices(
+    slices: dict[str, pd.DataFrame], manifest: dict[str, Any], out_dir: str | Path = PROCESSED_DIR
+) -> Path:
+    """Write the three-way slices, the original train/test files and the manifest.
+
+    Args:
+        slices: Output of :func:`time_split_three`.
+        manifest: Manifest from :func:`time_split_three`.
+        out_dir: Output directory (created if needed).
+
+    Returns:
+        The output directory.
+    """
+    out = Path(out_dir)
+    train = pd.concat([slices["train_core"], slices["val_a"], slices["val_b"]], ignore_index=True)
+    save_splits(train, slices["test"], manifest, out)
+    slices["train_core"].to_parquet(out / TRAIN_CORE_FILE, index=False)
+    slices["val_a"].to_parquet(out / VAL_A_FILE, index=False)
+    slices["val_b"].to_parquet(out / VAL_B_FILE, index=False)
+    return out
+
+
+def load_slices(in_dir: str | Path = PROCESSED_DIR) -> dict[str, pd.DataFrame]:
+    """Load ``train_core``, ``val_a``, ``val_b`` and ``test``.
+
+    Args:
+        in_dir: Directory written by :func:`save_slices`.
+
+    Returns:
+        Dict of frames keyed by slice name.
+    """
+    d = Path(in_dir)
+    return {
+        "train_core": pd.read_parquet(d / TRAIN_CORE_FILE),
+        "val_a": pd.read_parquet(d / VAL_A_FILE),
+        "val_b": pd.read_parquet(d / VAL_B_FILE),
+        "test": pd.read_parquet(d / TEST_FILE),
+    }
+
+
 def main() -> None:
-    """CLI: raw CSV -> clean -> features -> time split -> ``data/processed/``."""
+    """CLI: raw CSV -> clean -> features -> time splits -> ``data/processed/``."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     feats = build_features(clean_appointments(load_raw()))
-    train, test, manifest = time_split(feats)
-    out = save_splits(train, test, manifest)
+    slices, manifest = time_split_three(feats)
+    out = save_slices(slices, manifest)
     logger.info("Saved splits to %s\n%s", out, json.dumps(manifest, indent=2))
 
 
