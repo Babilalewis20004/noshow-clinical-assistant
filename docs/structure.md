@@ -13,8 +13,8 @@ docs/              documentation and plots (monitoring.md, model_card.md, ...)
 reports/drift/     drift reports (simulated demo committed; real reports from logs)
 logs/              prediction log (gitignored)
 models/            model binary (gitignored) + committed metadata; mounted into Docker
-Dockerfile, docker-compose.yml, .dockerignore   API image (no model or data baked in)
-app/               UI (Sprint 4)
+Dockerfile, Dockerfile.ui, docker-compose.yml, .dockerignore   API and UI images (no model or data baked in)
+app/               Streamlit UI (calls the API over HTTP); src/noshow/ui/ holds its helpers
 .github/workflows/ CI: ruff, pytest with coverage, docker build
 ```
 

@@ -1,4 +1,3 @@
-# API only for now; the UI arrives in Sprint 4.
 # Build the model first (needs the Kaggle CSV in data/raw/): see README "Quick start".
 services:
   api:
@@ -10,6 +9,23 @@ services:
     volumes:
       - ./models:/app/models:ro
       - ./logs:/app/logs
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+  # Streamlit UI. Calls the API over HTTP; has no model or data mounted.
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8501:8501"
+    environment:
+      NOSHOW_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
     read_only: true
     tmpfs:
       - /tmp

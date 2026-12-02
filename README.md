@@ -70,7 +70,7 @@ python -m noshow.models.artifact      # writes models/noshow_model.joblib + .met
 
 # 2. Run the API in Docker
 docker compose up --build
-# API docs: http://localhost:8000/docs   (UI arrives in Sprint 4)
+# API docs: http://localhost:8000/docs   UI: http://localhost:8501 (Streamlit, calls the API over HTTP)
 ```
 
 Local development without Docker:
