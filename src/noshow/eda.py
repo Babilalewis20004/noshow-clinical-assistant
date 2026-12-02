@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from noshow.config import AGE_BINS, AGE_LABELS
+from noshow.data.clean import compute_lead_time_days, encode_target
 
 
 def add_exploratory_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -19,10 +20,8 @@ def add_exploratory_columns(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         A copy with the extra columns.
     """
-    out = df.copy()
-    out["no_show"] = (out["no_show_raw"] == "Yes").astype("int8")
-    delta = out["appointment_day"].dt.normalize() - out["scheduled_day"].dt.normalize()
-    out["lead_time_days"] = delta.dt.days
+    out = encode_target(df)
+    out["lead_time_days"] = compute_lead_time_days(out)
     out["weekday"] = out["appointment_day"].dt.day_name()
     out["age_band"] = pd.cut(out["age"], bins=AGE_BINS, labels=AGE_LABELS, right=False)
     return out
