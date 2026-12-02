@@ -14,7 +14,7 @@ Missed appointments waste clinical capacity and delay care. This project predict
 
 | Model | ROC-AUC | PR-AUC | Recall @ threshold | Brier (calibrated) |
 |---|---|---|---|---|
-| Logistic regression (baseline) | _X_ | _X_ | _X_ | _X_ |
+| Logistic regression (baseline) | 0.699 | 0.323 | 0.370 (top 20% flagged, provisional) | _X_ |
 | LightGBM / XGBoost | _X_ | _X_ | _X_ | _X_ |
 
 - Time-based split: train on appointments before `<date>`, test on after.
