@@ -8,6 +8,8 @@ End-to-end ML mini-platform that predicts appointment no-show risk, explains eac
 
 ![Demo](docs/demo.gif)
 
+_The demo GIF is recorded by the project owner; steps are in `docs/demo.md`. Until it is added, the image above will not display._
+
 ## Why this project
 
 Missed appointments waste clinical capacity and delay care. This project predicts which patients are most at risk of not attending so staff can target reminders and support, with calibrated probabilities and explanations clinicians can sanity-check.
@@ -16,10 +18,11 @@ Missed appointments waste clinical capacity and delay care. This project predict
 
 | Model | ROC-AUC | PR-AUC | Recall @ threshold | Brier (raw) | Brier (calibrated) |
 |---|---|---|---|---|---|
-| Logistic regression (Sprint 1 baseline, full training period) | 0.699 | 0.323 | 0.370 (top 20%) | 0.1397 | _X_ |
+| Logistic regression (Sprint 1 baseline, full training period) | 0.699 | 0.323 | 0.370 (top 20%) | 0.1397 | n/a (not computed) |
 | Logistic regression (train_core, like-for-like) | 0.697 | 0.320 | 0.517 | 0.1403 | 0.1399 |
 | LightGBM (tuned, Platt-calibrated) | 0.727 | 0.323 | 0.506 | 0.1370 | 0.1370 |
 
+- Sources: `reports/metrics/baseline.json` (first row) and `reports/metrics/final_test.json` (other rows). The Sprint 1 baseline was never calibrated, so it has no calibrated Brier; the like-for-like row below it is the fair comparison.
 - All figures are on the held-out test set (2016-06-02 to 2016-06-08, 21,986 appointments). LightGBM and the like-for-like logistic regression are fitted on the same `train_core` slice and scored with the same recipe; the Sprint 1 baseline row is kept as first reported (it used the full training period and a top-20% recall).
 - Recall @ threshold: the threshold is the highest score cut reaching recall >= 0.60 on the validation slice `val_a` (recall 0.60, precision 0.36, 34% flagged there). On the test set it flags 28% of appointments and reaches recall 0.51, below the 0.60 target (see `docs/fairness.md`). Precision-recall curve: `docs/pr_curve.png`.
 - Brier reference: a constant base-rate predictor scores 0.1508 on the test set (lower is better). Calibration made no measurable difference to Brier on the test set.
@@ -47,9 +50,10 @@ Findings (test set, threshold from `val_a`): gender shows no meaningful gap. **A
 ```
 Raw data -> cleaning/features -> train + calibrate -> model artifact
                                                          |
-Client/UI (Streamlit/React) <-> FastAPI (/predict, /explain, /health)
-                                   |-> prediction log -> drift report
-                                   |-> RAG (NICE guidelines, ChromaDB) with citations + guardrails
+Streamlit UI --HTTP--> FastAPI (/predict, /explain, /health)
+     |                    |-> prediction log -> drift report
+     |-> guidance panel (in the UI process): guardrails + ChromaDB retrieval over a
+         locally built NICE index, with citations (see docs/rag.md)
 ```
 
 ## Quick start
@@ -80,7 +84,7 @@ ruff check . && ruff format --check . && pytest
 uvicorn noshow.api.app:create_app --factory
 ```
 
-Data: download the Kaggle "Medical Appointment No Shows" dataset into `data/raw/`.
+Data: download the Kaggle ["Medical Appointment No Shows"](https://www.kaggle.com/datasets/joniarroba/noshowappointments) dataset (public clinics in Vitoria, Brazil, 2016) into `data/raw/`. Check the dataset page for its licence and terms; the CSV is never committed.
 
 ## API
 
