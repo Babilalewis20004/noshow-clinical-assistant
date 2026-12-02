@@ -1,0 +1,235 @@
+{
+  "note": "Same tuned params, no re-search. Each variant has its own recall-60% threshold (val_a) and calibrator (val_b). test is reporting only.",
+  "calibrator": "platt",
+  "recall_target": 0.6,
+  "variants": {
+    "full": {
+      "features": [
+        "age",
+        "lead_time_days",
+        "lead_ge_3d",
+        "scholarship",
+        "hypertension",
+        "diabetes",
+        "alcoholism",
+        "has_handicap",
+        "sms_received",
+        "prior_appointments",
+        "prior_no_shows",
+        "prior_no_show_rate",
+        "has_prior_history",
+        "gender",
+        "age_band",
+        "appointment_weekday",
+        "neighbourhood"
+      ],
+      "dropped": [],
+      "threshold_from_val_a": 0.2858453128022984,
+      "val_a": {
+        "roc_auc": 0.7477646099348889,
+        "pr_auc": 0.3877159701732965,
+        "brier_uncalibrated": 0.14333830155362962,
+        "brier_calibrated": 0.14456391154045442,
+        "recall_at_threshold": 0.600238308013107,
+        "precision_at_threshold": 0.3636527702580762,
+        "flag_rate_at_threshold": 0.3407749077490775
+      },
+      "test": {
+        "roc_auc": 0.7268494031387533,
+        "pr_auc": 0.3229279104426245,
+        "brier_uncalibrated": 0.1370466204074139,
+        "brier_calibrated": 0.1369533333771242,
+        "recall_at_threshold": 0.5063882063882064,
+        "precision_at_threshold": 0.3294964028776978,
+        "flag_rate_at_threshold": 0.2844992267806786
+      }
+    },
+    "without_sms_received": {
+      "features": [
+        "age",
+        "lead_time_days",
+        "lead_ge_3d",
+        "scholarship",
+        "hypertension",
+        "diabetes",
+        "alcoholism",
+        "has_handicap",
+        "prior_appointments",
+        "prior_no_shows",
+        "prior_no_show_rate",
+        "has_prior_history",
+        "gender",
+        "age_band",
+        "appointment_weekday",
+        "neighbourhood"
+      ],
+      "dropped": [
+        "sms_received"
+      ],
+      "threshold_from_val_a": 0.2905348659265682,
+      "val_a": {
+        "roc_auc": 0.7468248742461423,
+        "pr_auc": 0.38082484937608585,
+        "brier_uncalibrated": 0.14362318035719268,
+        "brier_calibrated": 0.14488357767845952,
+        "recall_at_threshold": 0.600238308013107,
+        "precision_at_threshold": 0.36450795947901593,
+        "flag_rate_at_threshold": 0.33997539975399754
+      },
+      "test": {
+        "roc_auc": 0.7291410900335884,
+        "pr_auc": 0.3257795089135842,
+        "brier_uncalibrated": 0.1370149901404828,
+        "brier_calibrated": 0.13654598948065225,
+        "recall_at_threshold": 0.5285012285012285,
+        "precision_at_threshold": 0.32819652120842235,
+        "flag_rate_at_threshold": 0.2980987901391795
+      },
+      "difference_vs_full": {
+        "val_a": {
+          "roc_auc": -0.0009397356887466124,
+          "pr_auc": -0.006891120797210659,
+          "brier_uncalibrated": 0.0002848788035630656,
+          "brier_calibrated": 0.00031966613800510357,
+          "recall_at_threshold": 0.0,
+          "precision_at_threshold": 0.0008551892209397449,
+          "flag_rate_at_threshold": -0.00079950799507994
+        },
+        "test": {
+          "roc_auc": 0.0022916868948350544,
+          "pr_auc": 0.0028515984709597264,
+          "brier_uncalibrated": -3.1630266931093054e-05,
+          "brier_calibrated": -0.0004073438964719567,
+          "recall_at_threshold": 0.02211302211302213,
+          "precision_at_threshold": -0.001299881669275471,
+          "flag_rate_at_threshold": 0.013599563358500877
+        }
+      }
+    },
+    "without_lead_ge_3d": {
+      "features": [
+        "age",
+        "lead_time_days",
+        "scholarship",
+        "hypertension",
+        "diabetes",
+        "alcoholism",
+        "has_handicap",
+        "sms_received",
+        "prior_appointments",
+        "prior_no_shows",
+        "prior_no_show_rate",
+        "has_prior_history",
+        "gender",
+        "age_band",
+        "appointment_weekday",
+        "neighbourhood"
+      ],
+      "dropped": [
+        "lead_ge_3d"
+      ],
+      "threshold_from_val_a": 0.28066879934785427,
+      "val_a": {
+        "roc_auc": 0.7469700651992568,
+        "pr_auc": 0.38628732156651735,
+        "brier_uncalibrated": 0.143497116006978,
+        "brier_calibrated": 0.1447683719862957,
+        "recall_at_threshold": 0.600238308013107,
+        "precision_at_threshold": 0.35834963542592924,
+        "flag_rate_at_threshold": 0.3458179581795818
+      },
+      "test": {
+        "roc_auc": 0.7258609519828542,
+        "pr_auc": 0.3222797826233661,
+        "brier_uncalibrated": 0.13721004768698883,
+        "brier_calibrated": 0.13711410083749467,
+        "recall_at_threshold": 0.5176904176904177,
+        "precision_at_threshold": 0.32702157380102437,
+        "flag_rate_at_threshold": 0.29305012280542164
+      },
+      "difference_vs_full": {
+        "val_a": {
+          "roc_auc": -0.0007945447356321189,
+          "pr_auc": -0.0014286486067791593,
+          "brier_uncalibrated": 0.00015881445334839372,
+          "brier_calibrated": 0.0002044604458412702,
+          "recall_at_threshold": 0.0,
+          "precision_at_threshold": -0.00530313483214695,
+          "flag_rate_at_threshold": 0.005043050430504292
+        },
+        "test": {
+          "roc_auc": -0.0009884511558991838,
+          "pr_auc": -0.0006481278192583817,
+          "brier_uncalibrated": 0.0001634272795749403,
+          "brier_calibrated": 0.00016076746037047007,
+          "recall_at_threshold": 0.011302211302211318,
+          "precision_at_threshold": -0.002474829076673457,
+          "flag_rate_at_threshold": 0.008550896024743015
+        }
+      }
+    },
+    "without_both": {
+      "features": [
+        "age",
+        "lead_time_days",
+        "scholarship",
+        "hypertension",
+        "diabetes",
+        "alcoholism",
+        "has_handicap",
+        "prior_appointments",
+        "prior_no_shows",
+        "prior_no_show_rate",
+        "has_prior_history",
+        "gender",
+        "age_band",
+        "appointment_weekday",
+        "neighbourhood"
+      ],
+      "dropped": [
+        "sms_received",
+        "lead_ge_3d"
+      ],
+      "threshold_from_val_a": 0.2903249683636665,
+      "val_a": {
+        "roc_auc": 0.7482221149623768,
+        "pr_auc": 0.38307682334671855,
+        "brier_uncalibrated": 0.143385409796287,
+        "brier_calibrated": 0.14468849583310286,
+        "recall_at_threshold": 0.600238308013107,
+        "precision_at_threshold": 0.36332491886043994,
+        "flag_rate_at_threshold": 0.34108241082410823
+      },
+      "test": {
+        "roc_auc": 0.7293458608093573,
+        "pr_auc": 0.3264931105419919,
+        "brier_uncalibrated": 0.1369458235915573,
+        "brier_calibrated": 0.1365234838484164,
+        "recall_at_threshold": 0.5277641277641277,
+        "precision_at_threshold": 0.3309197350177168,
+        "flag_rate_at_threshold": 0.2952333303011007
+      },
+      "difference_vs_full": {
+        "val_a": {
+          "roc_auc": 0.00045750502748787003,
+          "pr_auc": -0.004639146826577956,
+          "brier_uncalibrated": 4.7108242657384336e-05,
+          "brier_calibrated": 0.00012458429264844417,
+          "recall_at_threshold": 0.0,
+          "precision_at_threshold": -0.0003278513976362474,
+          "flag_rate_at_threshold": 0.00030750307503074614
+        },
+        "test": {
+          "roc_auc": 0.002496457670603913,
+          "pr_auc": 0.0035652000993674493,
+          "brier_uncalibrated": -0.00010079681585659084,
+          "brier_calibrated": -0.0004298495287078097,
+          "recall_at_threshold": 0.02137592137592137,
+          "precision_at_threshold": 0.0014233321400189958,
+          "flag_rate_at_threshold": 0.01073410352042209
+        }
+      }
+    }
+  },
+  "seed": 42
+}
