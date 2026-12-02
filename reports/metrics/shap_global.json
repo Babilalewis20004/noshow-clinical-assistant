@@ -1,0 +1,79 @@
+{
+  "model_version": "noshow-lgbm-6333509e0c81",
+  "slice": "val_a",
+  "n_sample": 2000,
+  "unit": "log-odds of raw model score; association, not causal effect",
+  "base_value_log_odds": -1.6848049809249397,
+  "mean_abs_shap": [
+    {
+      "feature": "lead_time_days",
+      "mean_abs_shap": 0.9091250134802318
+    },
+    {
+      "feature": "age",
+      "mean_abs_shap": 0.18701272542498754
+    },
+    {
+      "feature": "neighbourhood",
+      "mean_abs_shap": 0.17364161010899182
+    },
+    {
+      "feature": "lead_ge_3d",
+      "mean_abs_shap": 0.13667302498235198
+    },
+    {
+      "feature": "prior_no_show_rate",
+      "mean_abs_shap": 0.0543802169644634
+    },
+    {
+      "feature": "sms_received",
+      "mean_abs_shap": 0.04943018984694883
+    },
+    {
+      "feature": "appointment_weekday",
+      "mean_abs_shap": 0.029798145007139003
+    },
+    {
+      "feature": "gender",
+      "mean_abs_shap": 0.027212883549731833
+    },
+    {
+      "feature": "age_band",
+      "mean_abs_shap": 0.02481847238932774
+    },
+    {
+      "feature": "scholarship",
+      "mean_abs_shap": 0.021178682111577012
+    },
+    {
+      "feature": "prior_appointments",
+      "mean_abs_shap": 0.02115955663350814
+    },
+    {
+      "feature": "prior_no_shows",
+      "mean_abs_shap": 0.01175035067899606
+    },
+    {
+      "feature": "alcoholism",
+      "mean_abs_shap": 0.006314504803956096
+    },
+    {
+      "feature": "diabetes",
+      "mean_abs_shap": 0.00397452001535931
+    },
+    {
+      "feature": "hypertension",
+      "mean_abs_shap": 0.0028362260079018552
+    },
+    {
+      "feature": "has_handicap",
+      "mean_abs_shap": 0.0018663555706419067
+    },
+    {
+      "feature": "has_prior_history",
+      "mean_abs_shap": 0.0007449249656371986
+    }
+  ],
+  "plot": "docs/shap_summary.png",
+  "seed": 42
+}

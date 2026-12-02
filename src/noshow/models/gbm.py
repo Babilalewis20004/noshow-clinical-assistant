@@ -75,6 +75,8 @@ def prepare_features(
         if c in levels:
             s = out[c].astype(str)
             out[c] = s.where(s.isin(levels[c])).astype(pd.CategoricalDtype(levels[c]))
+        else:
+            out[c] = pd.to_numeric(out[c])  # e.g. object dtype after Series.to_frame().T
     return out
 
 
