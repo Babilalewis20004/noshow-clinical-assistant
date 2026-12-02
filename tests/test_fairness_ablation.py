@@ -114,3 +114,23 @@ def test_report_tables_render_from_json(synth, fast_params, tmp_path):
     assert "Without both" in out and out.count("\n") == 6
     (tmp_path / "x.json").write_text(json.dumps({"a": 1}))
     assert report.load_metrics("x.json", tmp_path) == {"a": 1}
+
+
+def test_final_eval_scores_and_logistic_reference(synth):
+    from noshow import final_eval
+
+    rng = np.random.default_rng(0)
+    y = (rng.random(400) < 0.3).astype(int)
+    raw = np.clip(0.3 + 0.2 * (y - 0.3) + rng.normal(0, 0.1, 400), 0.01, 0.99)
+    m = final_eval.evaluate_scores(y, raw, raw, float(np.quantile(raw, 0.7)))
+    assert m["brier_calibrated"] == pytest.approx(m["brier_uncalibrated"])
+    assert 0.2 < m["at_threshold"]["flag_rate"] < 0.4
+    assert m["roc_auc"] > 0.5
+    slices = {
+        "train_core": synth(n_days=15, per_day=60, seed=0),
+        "val_a": synth(n_days=6, per_day=60, seed=1),
+        "val_b": synth(n_days=4, per_day=60, seed=2),
+        "test": synth(n_days=6, per_day=60, seed=3),
+    }
+    ref = final_eval.logistic_reference(slices, "platt")
+    assert ref["roc_auc"] > 0.6 and "threshold_from_val_a" in ref

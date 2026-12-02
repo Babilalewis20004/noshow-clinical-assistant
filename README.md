@@ -14,26 +14,29 @@ Missed appointments waste clinical capacity and delay care. This project predict
 
 | Model | ROC-AUC | PR-AUC | Recall @ threshold | Brier (raw) | Brier (calibrated) |
 |---|---|---|---|---|---|
-| Logistic regression (baseline) | 0.699 | 0.323 | 0.370 | 0.1397 | _X_ |
-| LightGBM / XGBoost | _X_ | _X_ | _X_ | _X_ | _X_ |
+| Logistic regression (Sprint 1 baseline, full training period) | 0.699 | 0.323 | 0.370 (top 20%) | 0.1397 | _X_ |
+| Logistic regression (train_core, like-for-like) | 0.697 | 0.320 | 0.517 | 0.1403 | 0.1399 |
+| LightGBM (tuned, Platt-calibrated) | 0.727 | 0.323 | 0.506 | 0.1370 | 0.1370 |
 
-- Recall is measured at the top 20% of scores flagged, until Sprint 2 sets a validated threshold.
-- Brier reference: a constant base-rate predictor scores 0.1508 (lower is better).
-- Time-based split: train on appointments before `<date>`, test on after.
-- Calibration: `<isotonic/Platt>`, reliability plot in `docs/`.
-- Top drivers (SHAP): `<lead time, prior no-shows, SMS reminder, ...>`
+- All figures are on the held-out test set (2016-06-02 to 2016-06-08, 21,986 appointments). LightGBM and the like-for-like logistic regression are fitted on the same `train_core` slice and scored with the same recipe; the Sprint 1 baseline row is kept as first reported (it used the full training period and a top-20% recall).
+- Recall @ threshold: the threshold is the highest score cut reaching recall >= 0.60 on the validation slice `val_a` (recall 0.60, precision 0.36, 34% flagged there). On the test set it flags 28% of appointments and reaches recall 0.51, below the 0.60 target (see `docs/fairness.md`). Precision-recall curve: `docs/pr_curve.png`.
+- Brier reference: a constant base-rate predictor scores 0.1508 on the test set (lower is better). Calibration made no measurable difference to Brier on the test set.
+- Time-based split by appointment date: train_core 2016-04-29 to 05-19, validation 05-20 to 06-01 (`val_a` for model choice and threshold, `val_b` for calibration), test 2016-06-02 to 06-08. The test set is used for final reporting only.
+- Calibration: Platt scaling, fitted on `val_b`; reliability plot in `docs/reliability.png`.
+- Top drivers (SHAP, mean |value|): lead time, age, neighbourhood, `lead_ge_3d`, prior no-show rate, `sms_received`. These describe how the model uses features, not causal effects (see `docs/features.md`). Plot: `docs/shap_summary.png`.
+- Model card: `docs/model_card.md`. Fairness and ablation detail: `docs/fairness.md`.
 
 ### Fairness check
 
 | Group | n | Recall | Precision | Calibration gap |
 |---|---|---|---|---|
-| Age 0-17 | | | | |
-| Age 18-64 | | | | |
-| Age 65+ | | | | |
-| Female | | | | |
-| Male | | | | |
+| Age 0-17 | 5,435 | 0.64 | 0.32 | -0.009 |
+| Age 18-64 | 13,523 | 0.51 | 0.34 | -0.017 |
+| Age 65+ | 3,028 | 0.13 | 0.29 | -0.010 |
+| Female | 14,410 | 0.50 | 0.33 | -0.013 |
+| Male | 7,576 | 0.51 | 0.34 | -0.017 |
 
-Findings: `<short honest summary of any gaps>`
+Findings (test set, threshold from `val_a`): gender shows no meaningful gap. **Age does**: recall falls from 0.72 (18-34) to 0.21 (50-64) and 0.13 (65+), with non-overlapping 95% intervals, as only 6% of patients aged 65+ are flagged versus 45% of those aged 18-34. Precision is similar across groups, and calibration gaps are small (all groups under-predicted by roughly 1-3 points). No mitigation has been applied; ideas and limits are in `docs/fairness.md`.
 
 ## Architecture
 

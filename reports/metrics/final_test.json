@@ -1,0 +1,48 @@
+{
+  "slice": "test",
+  "n": 21986,
+  "date_range": [
+    "2016-06-02",
+    "2016-06-08"
+  ],
+  "usage": "final reporting only; never used for tuning, thresholds or calibration",
+  "operating_point": "raw-score cut with recall >= 0.6 on val_a",
+  "model_version": "noshow-lgbm-6333509e0c81",
+  "calibrator": "platt",
+  "lightgbm": {
+    "roc_auc": 0.7268494031387533,
+    "pr_auc": 0.3229279104426245,
+    "brier_uncalibrated": 0.1370466204074139,
+    "brier_calibrated": 0.1369533333771242,
+    "ece_calibrated": 0.021064876944121343,
+    "ece_raw": 0.017322250323004003,
+    "at_threshold": {
+      "threshold": 0.2858453128022984,
+      "precision": 0.3294964028776978,
+      "recall": 0.5063882063882064,
+      "flag_rate": 0.2844992267806786,
+      "n_flagged": 6255
+    },
+    "base_rate": 0.18511780223778768,
+    "reference_brier_constant_base_rate": 0.150849201532439
+  },
+  "logistic_regression_like_for_like": {
+    "roc_auc": 0.6966373790218399,
+    "pr_auc": 0.32010598878369145,
+    "brier_uncalibrated": 0.1402877837820929,
+    "brier_calibrated": 0.13988911356226436,
+    "ece_calibrated": 0.019392947995383887,
+    "ece_raw": 0.02288372617560542,
+    "at_threshold": {
+      "threshold": 0.27951526171792107,
+      "precision": 0.3159633578615408,
+      "recall": 0.5169533169533169,
+      "flag_rate": 0.30287455653597745,
+      "n_flagged": 6659
+    },
+    "base_rate": 0.18511780223778768,
+    "reference_brier_constant_base_rate": 0.150849201532439,
+    "threshold_from_val_a": 0.27951526171792107
+  },
+  "seed": 42
+}
