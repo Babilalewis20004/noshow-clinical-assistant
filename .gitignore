@@ -21,3 +21,5 @@ models/*.joblib
 
 # Prediction logs and drift reports from live use
 logs/
+.coverage
+htmlcov/

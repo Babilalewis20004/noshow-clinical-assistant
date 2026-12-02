@@ -102,7 +102,8 @@ curl -X POST localhost:8000/predict -H "content-type: application/json" -d '{"ag
 ## Monitoring
 
 - Every `/predict` and `/explain` call is appended to `logs/predictions.jsonl` (timestamp, model version, model inputs, score, flag; override with `NOSHOW_LOG_PATH`). No names or IDs are accepted by the API, so none are logged. Exact age and neighbourhood can still be quasi-identifiers: treat the log as sensitive.
-- Scheduled drift report (PSI / Evidently) compares live inputs to training data.
+- Drift report: PSI per input feature, logged inputs vs the training distribution, saved as JSON and HTML (`python -m noshow.monitoring.report`, schedulable; see `docs/monitoring.md`).
+- The Kaggle data spans about six weeks, so no real drift can be shown. `python -m noshow.monitoring.simulate` produces a clearly labelled **simulated** demo (lead times shifted by 7 days); it is not evidence about the model.
 
 ## Project structure
 

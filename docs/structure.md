@@ -2,14 +2,20 @@
 
 ```
 src/noshow/        importable package (data, features, split, models)
+src/noshow/api/    FastAPI app, schemas, prediction log
+src/noshow/monitoring/  PSI drift report, reference profile, simulated demo
 tests/             pytest suite (synthetic data only, no CSV required)
 notebooks/         thin notebooks that call src/ code
 data/raw/          Kaggle CSV goes here (gitignored)
 data/processed/    cleaned features and splits (gitignored)
 reports/metrics/   metrics JSON files (source of truth for README tables)
-docs/              documentation and plots
+docs/              documentation and plots (monitoring.md, model_card.md, ...)
+reports/drift/     drift reports (simulated demo committed; real reports from logs)
+logs/              prediction log (gitignored)
+models/            model binary (gitignored) + committed metadata; mounted into Docker
+Dockerfile, docker-compose.yml, .dockerignore   API image (no model or data baked in)
 app/               UI (Sprint 4)
-.github/workflows/ CI (Sprint 3)
+.github/workflows/ CI: ruff, pytest with coverage, docker build
 ```
 
 ## Creating GitHub milestones, labels and issues

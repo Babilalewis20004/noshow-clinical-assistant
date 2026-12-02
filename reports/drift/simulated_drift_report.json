@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-02T20:20:47+00:00",
+  "simulated": true,
+  "banner": "SIMULATED DRIFT DEMO. These inputs were artificially shifted to show what the report looks like. This is not real drift and says nothing about the model in use.",
+  "note": "Simulated: lead_time_days increased by 7 on a seeded sample of 2000 val_a rows.",
+  "reference_rows": 63532,
+  "current_rows": 2000,
+  "min_rows": 200,
+  "reading_guide": "PSI < 0.1 stable, < 0.25 moderate shift, otherwise major shift: a common convention, not a statistical or clinical test.",
+  "features": [
+    {
+      "feature": "lead_time_days",
+      "psi": 5.009218190398959,
+      "reading": "major shift"
+    },
+    {
+      "feature": "lead_ge_3d",
+      "psi": 4.228608082032221,
+      "reading": "major shift"
+    },
+    {
+      "feature": "appointment_weekday",
+      "psi": 1.6005270364295456,
+      "reading": "major shift"
+    },
+    {
+      "feature": "prior_appointments",
+      "psi": 0.21376657125524412,
+      "reading": "moderate shift"
+    },
+    {
+      "feature": "has_prior_history",
+      "psi": 0.21376657125524412,
+      "reading": "moderate shift"
+    },
+    {
+      "feature": "sms_received",
+      "psi": 0.11367844324936963,
+      "reading": "moderate shift"
+    },
+    {
+      "feature": "prior_no_shows",
+      "psi": 0.10221088964009642,
+      "reading": "moderate shift"
+    },
+    {
+      "feature": "neighbourhood",
+      "psi": 0.04710383805406781,
+      "reading": "stable"
+    },
+    {
+      "feature": "age",
+      "psi": 0.007057337458011519,
+      "reading": "stable"
+    },
+    {
+      "feature": "age_band",
+      "psi": 0.0032315593577857096,
+      "reading": "stable"
+    },
+    {
+      "feature": "gender",
+      "psi": 0.0012571894549696235,
+      "reading": "stable"
+    },
+    {
+      "feature": "diabetes",
+      "psi": 0.0010613806495884007,
+      "reading": "stable"
+    },
+    {
+      "feature": "hypertension",
+      "psi": 0.0006714365644306171,
+      "reading": "stable"
+    },
+    {
+      "feature": "scholarship",
+      "psi": 0.0003478823938933557,
+      "reading": "stable"
+    },
+    {
+      "feature": "alcoholism",
+      "psi": 0.0002681426162620888,
+      "reading": "stable"
+    },
+    {
+      "feature": "has_handicap",
+      "psi": 1.424992532933288e-05,
+      "reading": "stable"
+    },
+    {
+      "feature": "prior_no_show_rate",
+      "psi": 0.0,
+      "reading": "stable"
+    }
+  ],
+  "max_psi": 5.009218190398959,
+  "status": "ok",
+  "control_unshifted_max_psi": 1.6005270364295456
+}

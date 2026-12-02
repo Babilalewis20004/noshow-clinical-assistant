@@ -97,7 +97,7 @@ Removing `sms_received`, `lead_ge_3d` or both changed test ROC-AUC by at most 0.
 
 - One region, one clinic network and about six weeks of data (April to June 2016). It may not generalise to other sites, seasons or to NHS settings.
 - **Reminder-policy dependence:** SMS reminders appear only for appointments booked 3 or more days ahead, so `sms_received` and `lead_ge_3d` are entangled with lead time. A site with a different reminder schedule would need review and retraining.
-- Test window is seven days, so test estimates carry sampling noise (intervals are given for fairness metrics only), and the model has not been checked for drift over longer horizons. Drift monitoring is planned for Sprint 3 and is not part of this model.
+- Test window is seven days, so test estimates carry sampling noise (intervals are given for fairness metrics only), and the model has not been checked for drift over longer horizons. Input-drift monitoring (PSI, `docs/monitoring.md`) is tooling around the model, not part of it; only a simulated demo exists because the data span is so short.
 - Tuning was a small search; the result is not claimed to be optimal.
 - Features such as transport, appointment type or clinical urgency are not in the data.
 - Gender is the binary field in the source data. Only age and gender were audited, and one at a time.
