@@ -5,6 +5,7 @@
   "features": [
     "age",
     "lead_time_days",
+    "lead_ge_3d",
     "scholarship",
     "hypertension",
     "diabetes",
@@ -21,19 +22,19 @@
     "neighbourhood"
   ],
   "test": {
-    "roc_auc": 0.672152353900512,
-    "pr_auc": 0.3083118322262472,
-    "brier_uncalibrated": 0.14350387674592716,
+    "roc_auc": 0.699303616165639,
+    "pr_auc": 0.32299590285332486,
+    "brier_uncalibrated": 0.13967601373338234,
     "at_threshold_0.5": {
       "threshold": 0.5,
-      "precision": 0.4662379421221865,
-      "recall": 0.03562653562653563,
-      "n_flagged": 311
+      "precision": 0.4521276595744681,
+      "recall": 0.020884520884520884,
+      "n_flagged": 188
     },
     "at_top_20pct_flagged": {
       "top_fraction": 0.2,
-      "precision": 0.3310595725329695,
-      "recall": 0.35773955773955773,
+      "precision": 0.3426557526148249,
+      "recall": 0.37027027027027026,
       "n_flagged": 4398
     },
     "base_rate": 0.18511780223778768,
