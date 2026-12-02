@@ -4,6 +4,7 @@
 src/noshow/        importable package (data, features, split, models)
 src/noshow/api/    FastAPI app, schemas, prediction log
 src/noshow/monitoring/  PSI drift report, reference profile, simulated demo
+src/noshow/rag/    guidance panel: sources list, ingest, ChromaDB store, guardrails, answers
 tests/             pytest suite (synthetic data only, no CSV required)
 notebooks/         thin notebooks that call src/ code
 data/raw/          Kaggle CSV goes here (gitignored)

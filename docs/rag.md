@@ -1,0 +1,72 @@
+# Guidance panel (RAG over NICE pages)
+
+Decision support only, not diagnosis. The panel retrieves passages from a small, **illustrative** set of public NICE pages and shows them with their source title and URL. It is a portfolio demonstration, not a clinical knowledge tool.
+
+## NICE reuse terms (read before building the index)
+
+No NICE text is committed to this repository. Only the URL list ([`src/noshow/rag/sources.py`](../src/noshow/rag/sources.py)) and the ingest script are. The index is built on your machine into `data/chroma/` (gitignored) or the `chroma` Docker volume.
+
+NICE's own terms govern what you may do with the content. They are at <https://www.nice.org.uk/terms-and-conditions> (section 18, "Notice of Rights"); see also <https://www.nice.org.uk/reusing-our-content> and the [NICE UK Open Content Licence](https://www.nice.org.uk/reusing-our-content/nice-uk-open-content-licence). At the time of writing (2026-12-02) section 18 of the terms page says, among other things:
+
+- 18.1: "Copyright content owned by the National Institute for Health and Care Excellence (NICE) is made available for reuse to individuals and commercial/non-commercial organisations on a non-exclusive basis in the United Kingdom only under the NICE UK Open Content Licence."
+- 18.2: use outside the United Kingdom is restricted ("Except for personal use, study or personal research ...").
+- 18.3: NICE content "may be made available ... for artificial intelligence (AI) purposes. All requests, without exception, are subject to an approval process, licensing arrangement and a fee (for international use)."
+
+I have not interpreted these further, and this is not legal advice. Whether indexing pages for a retrieval tool counts as an "AI purpose" under 18.3 is a question for NICE; **check the pages above and, if in doubt, ask NICE for permission before building or sharing an index.** The ingest script prints this notice and refuses to run without `--accept-nice-terms`. Do not commit or redistribute the index or fetched text, and do not host a public instance of the panel with NICE text in it without permission.
+
+## Corpus
+
+Five pages (the "Recommendations" chapter of each guideline), chosen for patient engagement, adherence and shared decision making, which are the nearest NICE topics to missed appointments. They are listed in `sources.py`:
+
+| ID | Guideline |
+|---|---|
+| ng197 | NG197 Shared decision making |
+| cg76 | CG76 Medicines adherence |
+| cg138 | CG138 Patient experience in adult NHS services |
+| ng44 | NG44 Community engagement |
+| ng5 | NG5 Medicines optimisation |
+
+The corpus is illustrative and not a complete or current view of NICE guidance. NICE may have updated or withdrawn a page since it was selected. There is no guideline in the corpus on no-shows as such.
+
+## Building the index
+
+```bash
+pip install -e ".[dev]"            # or: pip install -e ".[rag]"
+python -m noshow.rag.ingest --accept-nice-terms
+# Docker: docker compose run --rm ingest --accept-nice-terms
+```
+
+The script fetches each page once, checks `robots.txt`, waits 2 seconds between requests, sends an identifying User-Agent and does not retry. If a page is blocked, rate-limited or disallowed it is reported and skipped; it does not try to get around the block. To supply a page manually, save its HTML from your browser as `<id>.html` (for example `cg76.html`) in a folder and run with `--html-dir <folder>`. A manifest without page text is written to `data/chroma/ingest_manifest.json`. A rebuild replaces the collection if at least one page loads, so a partial run leaves a partial index (the script exits with code 1 and says which pages were skipped).
+
+## Answering
+
+1. **Empty question:** refused.
+2. **Refusal rules** (`guardrails.py`, regular expressions, checked before retrieval): diagnosis requests, dosing and prescribing requests, treatment for a specific person, and prompt-injection phrases. Refusals give a fixed message and signpost a clinician, pharmacist, NHS 111 or 999. The rules lean towards refusing, so some legitimate questions may be refused; rephrase them generally.
+3. **Retrieval:** top 4 passages by cosine distance from ChromaDB.
+4. **Relevance cutoff:** passages with distance above `NOSHOW_RAG_MAX_DISTANCE` (default 0.65) are dropped; if none remain the answer is "Not found in the indexed guidance." This is how out-of-scope questions are declined. The default is a starting value and **has not been tuned**; see the RAG evaluation (#21) for how it behaves on a small test set.
+5. **Generation:** the default is extractive: the panel shows the top retrieved passages verbatim as `[1]`, `[2]`, with no language model. The optional Ollama backend (`NOSHOW_LLM_BACKEND=ollama`) is told to answer only from the passages and to reply `NOT_FOUND` otherwise.
+6. **Citation check:** an answer is shown only if it cites at least one retrieved passage. Otherwise it becomes "Not found in the indexed guidance." Each answer lists the cited sources as title and URL.
+
+Neither the refusal rules nor the cutoff is a guarantee. An LLM backend can still misstate a passage; read the cited page.
+
+## Configuration (environment variables, no keys)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NOSHOW_CHROMA_DIR` | `data/chroma` | Index folder (`/data/chroma` in Docker) |
+| `NOSHOW_RAG_COLLECTION` | `nice_guidance` | Chroma collection |
+| `NOSHOW_RAG_TOP_K` | `4` | Passages retrieved |
+| `NOSHOW_RAG_MAX_DISTANCE` | `0.65` | Relevance cutoff (cosine distance) |
+| `NOSHOW_EMBED_BACKEND` | `default` | `default` = Chroma's bundled ONNX MiniLM (no torch; downloads its model on first use). `sentence-transformers` is optional, not installed or used in CI |
+| `NOSHOW_LLM_BACKEND` | `extractive` | `extractive` or `ollama` (opt-in) |
+| `NOSHOW_OLLAMA_URL` / `NOSHOW_OLLAMA_MODEL` | `http://localhost:11434` / `llama3.2` | Local Ollama server |
+
+The index records which embedder built it; querying with a different one is refused rather than silently returning poor matches.
+
+## Architecture note
+
+For this demo the guidance panel runs **inside the Streamlit UI process** (`noshow.rag.service`), not behind the FastAPI service, so the API stays a model-only service with an unchanged contract. A production deployment would separate it into its own service with its own access control, audit logging and index lifecycle, and the corpus would need clinical governance.
+
+## Tests
+
+`tests/test_rag.py` uses a hashing "bag of words" embedder, a mocked LLM and a mocked HTTP transport. CI needs no network, model download, Kaggle data or API keys. The real ONNX embedder, a real NICE fetch and a live Ollama server are not exercised in CI.

@@ -99,6 +99,16 @@ curl -X POST localhost:8000/predict -H "content-type: application/json" -d '{"ag
 
 `prior_appointments` / `prior_no_shows` must count only appointments dated strictly before this one's scheduled date; the API cannot check this.
 
+## Guidance panel (RAG)
+
+The UI's Guidance tab answers questions from a small, illustrative set of public NICE pages on shared decision making, adherence and patient engagement, with source titles and URLs. No NICE text is in this repository: build the index yourself after reading NICE's reuse terms (`docs/rag.md`).
+
+```bash
+python -m noshow.rag.ingest --accept-nice-terms   # or: docker compose run --rm ingest --accept-nice-terms
+```
+
+The default answer mode is extractive (cited passages, no LLM). A local Ollama model is opt-in via `NOSHOW_LLM_BACKEND=ollama`. No API keys are used.
+
 ## Monitoring
 
 - Every `/predict` and `/explain` call is appended to `logs/predictions.jsonl` (timestamp, model version, model inputs, score, flag; override with `NOSHOW_LOG_PATH`). No names or IDs are accepted by the API, so none are logged. Exact age and neighbourhood can still be quasi-identifiers: treat the log as sensitive.
@@ -116,7 +126,7 @@ See the tree in `docs/structure.md`.
 - Risk scores should trigger supportive actions (reminders, transport help), never penalties.
 - The model depends on the source clinic's reminder policy: SMS reminders only appear for appointments booked 3+ days ahead, so `sms_received` is entangled with lead time and must not be read as the effect of reminders. Predictions assume scoring after reminder scheduling, and a site with a different reminder schedule would need the model reviewed and retrained (see `docs/features.md`).
 - Residual fairness gaps are documented above and should be reviewed before any real use.
-- RAG answers are limited to retrieved NICE guidance and cite sources; out-of-scope questions are refused.
+- RAG answers are limited to retrieved NICE guidance and cite sources; diagnosis, dosing and patient-specific treatment requests are refused and out-of-scope questions get "Not found in the indexed guidance". The corpus is a small illustrative set, not full NICE guidance, and use of NICE content is subject to NICE's terms (see `docs/rag.md`).
 
 ## Data governance
 

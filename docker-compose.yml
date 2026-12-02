@@ -23,6 +23,12 @@ services:
       - "8501:8501"
     environment:
       NOSHOW_API_URL: http://api:8000
+      NOSHOW_CHROMA_DIR: /data/chroma
+      # NOSHOW_LLM_BACKEND: ollama   # opt-in; default is extractive (no LLM)
+      # NOSHOW_OLLAMA_URL: http://host.docker.internal:11434
+    volumes:
+      - chroma:/data/chroma
+      - model-cache:/home/appuser/.cache
     depends_on:
       api:
         condition: service_healthy
@@ -30,3 +36,23 @@ services:
     tmpfs:
       - /tmp
     restart: unless-stopped
+
+  # One-off index build, not started by "up". Read docs/rag.md and NICE's terms first, then:
+  #   docker compose run --rm ingest --accept-nice-terms
+  ingest:
+    profiles: ["ingest"]
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    entrypoint: ["python", "-m", "noshow.rag.ingest"]
+    environment:
+      NOSHOW_CHROMA_DIR: /data/chroma
+    volumes:
+      - chroma:/data/chroma
+      - model-cache:/home/appuser/.cache
+    tmpfs:
+      - /tmp
+
+volumes:
+  chroma:
+  model-cache:

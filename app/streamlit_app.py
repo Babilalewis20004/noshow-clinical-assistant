@@ -121,6 +121,39 @@ def _risk_tab() -> None:
     st.caption(f"Model version {res['model_version']}")
 
 
+def _guidance_tab() -> None:
+    from noshow.rag import service
+    from noshow.rag.guardrails import SIGNPOST
+    from noshow.rag.sources import CORPUS_NOTE
+
+    st.caption(CORPUS_NOTE)
+    st.caption(
+        "Ask about patient engagement, shared decision making or medicines adherence. "
+        "It will not diagnose, give doses, or advise on a specific person's treatment. " + SIGNPOST
+    )
+    with st.form("guidance"):
+        question = st.text_area("Question", max_chars=500, key="rag_question")
+        asked = st.form_submit_button("Search guidance")
+    if not asked:
+        return
+    try:
+        res = service.answer_question(question)
+    except Exception as exc:  # index or embedder problems must not crash the page
+        st.error(f"Guidance search is unavailable: {exc.__class__.__name__}: {exc}")
+        return
+    if res.status == "answered":
+        st.markdown(res.text)
+        st.markdown("**Sources**")
+        for c in res.citations:
+            st.markdown(f"- [{c.title}]({c.url})")
+    elif res.status == "refused":
+        st.warning(res.text)
+    elif res.status == "not_found":
+        st.info(res.text)
+    else:
+        st.error(res.text)
+
+
 def main() -> None:
     """Render the page."""
     st.set_page_config(page_title="No-show risk assistant", layout="wide")
@@ -130,7 +163,7 @@ def main() -> None:
     with risk:
         _risk_tab()
     with guidance:
-        st.info("Guidance search over NICE pages arrives in the next commit.")
+        _guidance_tab()
 
 
 main()

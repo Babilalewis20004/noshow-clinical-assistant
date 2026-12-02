@@ -30,6 +30,20 @@ EXPLAIN_OUT = {
 }
 
 
+def _button(at, label):
+    return next(b for b in at.button if b.label == label)
+
+
+def _ask(monkeypatch, answer, question="How to involve patients?"):
+    from noshow.rag import service
+
+    monkeypatch.setattr(service, "answer_question", lambda q: answer)
+    at = AppTest.from_file(str(APP), default_timeout=30).run()
+    at.text_area(key="rag_question").set_value(question)
+    _button(at, "Search guidance").click().run()
+    return at
+
+
 def _mock(handler) -> httpx.Client:
     return httpx.Client(transport=httpx.MockTransport(handler))
 
@@ -114,7 +128,7 @@ def test_app_shows_banner_and_scores(monkeypatch):
     at = AppTest.from_file(str(APP), default_timeout=30).run()
     assert not at.exception
     assert "Decision support only, not diagnosis" in at.warning[0].value
-    at.button[-1].click().run()  # the form's submit button
+    _button(at, "Score appointment").click().run()
     assert not at.exception
     assert any("31%" in str(p.text) for p in at.get("progress"))
     assert "Decision support only, not diagnosis" in at.warning[0].value
@@ -126,6 +140,42 @@ def test_app_shows_error_when_api_down(monkeypatch):
 
     monkeypatch.setattr(client, "explain", down)
     at = AppTest.from_file(str(APP), default_timeout=30).run()
-    at.button[-1].click().run()
+    _button(at, "Score appointment").click().run()
     assert any("Cannot reach" in e.value for e in at.error)
     assert "Decision support only, not diagnosis" in at.warning[0].value
+
+
+def test_guidance_answer_shows_citation_links(monkeypatch):
+    from noshow.rag.answer import Answer, Citation
+
+    ans = Answer(
+        "answered", "[1] involve patients", (Citation("Src title", "https://x.org/a"),), "ok"
+    )
+    at = _ask(monkeypatch, ans)
+    assert not at.exception
+    assert any("[Src title](https://x.org/a)" in m.value for m in at.markdown)
+    assert "Decision support only, not diagnosis" in at.warning[0].value
+
+
+def test_guidance_refusal_and_not_found_have_no_sources(monkeypatch):
+    from noshow.rag.answer import Answer
+
+    at = _ask(monkeypatch, Answer("refused", "I can't help with diagnosis.", reason="diagnosis"))
+    assert any("can't help with diagnosis" in w.value for w in at.warning)
+    assert not any("Sources" in m.value for m in at.markdown)
+    at = _ask(monkeypatch, Answer("not_found", "Not found in the indexed guidance."))
+    assert any("Not found in the indexed guidance" in i.value for i in at.info)
+
+
+def test_guidance_errors_do_not_crash_page(monkeypatch):
+    from noshow.rag import service
+
+    def boom(q):
+        raise RuntimeError("index missing")
+
+    monkeypatch.setattr(service, "answer_question", boom)
+    at = AppTest.from_file(str(APP), default_timeout=30).run()
+    at.text_area(key="rag_question").set_value("q")
+    _button(at, "Search guidance").click().run()
+    assert not at.exception
+    assert any("unavailable" in e.value for e in at.error)
