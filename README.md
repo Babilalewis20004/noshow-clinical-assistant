@@ -10,6 +10,70 @@ End-to-end ML mini-platform that predicts appointment no-show risk, explains eac
 
 _The demo GIF is recorded by the project owner; steps are in `docs/demo.md`. Until it is added, the image above will not display._
 
+## Try it with Docker (about 5 minutes once the model is built)
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose), Git, Python 3.11, and the Kaggle CSV. The trained model is not in the repository, so step 2 builds it from the data first (a few minutes; Docker alone cannot do this).
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/Babilalewis20004/noshow-clinical-assistant.git
+cd noshow-clinical-assistant
+```
+
+**2. Build the model** (one-off). Download the [Kaggle CSV](https://www.kaggle.com/datasets/joniarroba/noshowappointments) into `data/raw/`, then:
+
+```powershell
+# Windows PowerShell
+py -3.11 -m venv .venv ; .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m noshow.split ; python -m noshow.models.gbm ; python -m noshow.models.threshold ; python -m noshow.models.artifact
+```
+
+```bash
+# macOS / Linux
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m noshow.split && python -m noshow.models.gbm && python -m noshow.models.threshold && python -m noshow.models.artifact
+```
+
+This writes `models/noshow_model.joblib` and its metadata (both stay out of the Docker images and are mounted read-only into the API container).
+
+**3. Start everything**
+
+```bash
+docker compose up --build
+```
+
+The first build takes a few minutes. The UI starts once the API reports healthy.
+
+- UI: <http://localhost:8501>
+- API docs: <http://localhost:8000/docs>
+
+**4. Try the Risk tab.** Click **Example: higher risk**, then **Score appointment**: you get a probability, a flag at the validated threshold and the top drivers chart. Click **Example: lower risk** and compare. The "decision support only, not diagnosis" banner stays on screen. In the API docs, try `POST /explain` or `GET /health`.
+
+**5. Optional: the Guidance tab.** Without an index it still refuses diagnosis, dosing and patient-specific questions (try "What dose of ibuprofen is safe?"), but it cannot give cited answers. Those need a local index of five public NICE pages. **Read NICE's reuse terms first** (`docs/rag.md`; NICE requires approval for some uses, including AI purposes), then:
+
+```bash
+docker compose run --rm ingest --accept-nice-terms
+docker compose up -d --force-recreate ui
+```
+
+Then ask "How should clinicians involve patients in decisions about medicines?" and open the cited links. The index lives in a Docker volume on your machine; nothing from NICE is stored in this repository.
+
+**6. Stop**
+
+```bash
+docker compose down        # add -v to also delete the guidance index and the embedding-model cache
+```
+
+Troubleshooting:
+
+- *API container exits or is unhealthy:* the model files are missing from `models/`; re-run step 2 and check `models/noshow_model.joblib` exists.
+- *Port 8000 or 8501 already in use:* stop whatever is using it (for example a local `streamlit run`) and retry.
+- *Guidance says the index is empty:* the Docker UI reads the index in its own Docker volume, not your local `data/chroma/`. Run the `ingest` command in step 5.
+- The first guidance question or ingest downloads a small embedding model into a Docker volume, so it is slower once.
+
 ## Why this project
 
 Missed appointments waste clinical capacity and delay care. This project predicts which patients are most at risk of not attending so staff can target reminders and support, with calibrated probabilities and explanations clinicians can sanity-check.
