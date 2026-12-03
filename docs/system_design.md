@@ -139,12 +139,24 @@ The biggest known problem is an age gap: on the test set the model flags 72% of 
 - **Governance** (`docs/ethics_and_governance.md`): UK GDPR notes, DPIA screening, data minimisation and DSPT awareness. None of these assessments has been carried out; they list what a real deployment would need.
 - **Model card** (`docs/model_card.md`): intended and prohibited uses, performance, threshold, calibration and how to reproduce.
 
-## Documentation gaps (open as of 2026-12-03)
+## Configuration
 
-| # | Gap | Where | Fix |
+All settings are environment variables with working defaults; none are secrets.
+
+| Variable | Used by | Default | Purpose |
 |---|---|---|---|
-| 1 | Two files point to a README "Quick start" section that was merged into "Try it with Docker" | `docker-compose.yml` line 1, `docs/demo.md` line 7 | Point both to "Try it with Docker" |
-| 2 | Environment variables are not listed in one place; `NOSHOW_MODEL_DIR` and `NOSHOW_API_URL` appear only in code and Compose | `api/app.py`, `ui/client.py`, `rag/settings.py` | Add a table of all 11 `NOSHOW_*` variables with defaults |
-| 3 | The model card's "Reproducing" list leaves out the baseline, the drift reference profile and the report renderer | `docs/model_card.md` | Add `noshow.models.baseline`, `noshow.monitoring.reference` and `noshow.report` in their run order |
-| 4 | The changelog still says the RAG spot check has not been done | `CHANGELOG.md`, Known limitations | Add an "Unreleased" entry recording the spot check |
-| 5 | The demo GIF is missing | `README.md` | Record `docs/demo.gif` (steps in `docs/demo.md`) |
+| `NOSHOW_MODEL_DIR` | API | repo `models/` (`/app/models` in Docker) | Folder holding the model file and its metadata |
+| `NOSHOW_LOG_PATH` | API | `logs/predictions.jsonl` | Prediction log file |
+| `NOSHOW_API_URL` | UI | `http://localhost:8000` (`http://api:8000` in Docker) | Where the UI sends scoring requests |
+| `NOSHOW_CHROMA_DIR` | UI, ingest | `data/chroma` (`/data/chroma` in Docker) | Guidance index folder |
+| `NOSHOW_RAG_COLLECTION` | UI, ingest | `nice_guidance` | ChromaDB collection name |
+| `NOSHOW_RAG_TOP_K` | UI | `4` | Passages retrieved per question |
+| `NOSHOW_RAG_MAX_DISTANCE` | UI | `0.65` | Relevance cutoff (cosine distance); untuned |
+| `NOSHOW_LLM_BACKEND` | UI | `extractive` | `extractive` (no LLM) or `ollama` |
+| `NOSHOW_OLLAMA_URL` | UI | `http://localhost:11434` | Local Ollama server |
+| `NOSHOW_OLLAMA_MODEL` | UI | `llama3.2` | Ollama model name |
+| `NOSHOW_EMBED_BACKEND` | UI, ingest | `default` | `default` (Chroma's ONNX MiniLM) or `sentence-transformers`; the index must be rebuilt if changed |
+
+## Open documentation items (as of 2026-12-03)
+
+- The demo GIF is not recorded yet. Steps are in `docs/demo.md`; once `docs/demo.gif` exists, uncomment its line at the top of the README.
