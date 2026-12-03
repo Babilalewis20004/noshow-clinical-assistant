@@ -6,9 +6,17 @@
 
 End-to-end ML mini-platform that predicts appointment no-show risk, explains each prediction, monitors drift, and exposes everything through an API and a small clinical-assistant UI.
 
+<!-- Demo GIF: record it per docs/demo.md, commit docs/demo.gif, then uncomment the next line.
 ![Demo](docs/demo.gif)
+-->
 
-_The demo GIF is recorded by the project owner; steps are in `docs/demo.md`. Until it is added, the image above will not display._
+## At a glance
+
+- **Task:** predict appointment no-show risk (Kaggle "Medical Appointment No Shows", 110k appointments, Vitoria, Brazil, 2016).
+- **Result:** LightGBM with Platt calibration reaches ROC-AUC 0.727 and PR-AUC 0.323 on a held-out week (21,986 appointments), against 0.697 and 0.320 for a like-for-like logistic regression. Gains are modest and reported as such.
+- **Rigour:** time-based split by appointment date only, leakage tests on every history feature, a fixed seed and exactly pinned dependencies.
+- **Responsible ML:** subgroup fairness audit (it found a real recall gap for patients aged 65+, documented and not hidden), model card, and an ethics and governance write-up.
+- **Platform:** FastAPI (`/predict`, `/explain`, `/health`), Streamlit UI with SHAP drivers, PSI drift monitoring, and a guardrailed, cited RAG guidance panel. Docker Compose and CI included.
 
 ## Try it with Docker (about 5 minutes once the model is built)
 
@@ -120,28 +128,9 @@ Streamlit UI --HTTP--> FastAPI (/predict, /explain, /health)
          locally built NICE index, with citations (see docs/rag.md)
 ```
 
-## Quick start
+## Local development
 
-The model binary and data are gitignored, so build the model first (needs the Kaggle CSV in `data/raw/`), then start the API in Docker. The image does not contain the model or any data; `./models` is mounted read-only.
-
-```bash
-git clone https://github.com/Babilalewis20004/noshow-clinical-assistant.git
-cd noshow-clinical-assistant
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
-# 1. Build the model (see docs/model_card.md "Reproducing" for the full list)
-python -m noshow.split
-python -m noshow.models.gbm
-python -m noshow.models.threshold
-python -m noshow.models.artifact      # writes models/noshow_model.joblib + .meta.json
-
-# 2. Run the API in Docker
-docker compose up --build
-# API docs: http://localhost:8000/docs   UI: http://localhost:8501 (Streamlit, calls the API over HTTP)
-```
-
-Local development without Docker:
+Setup is the same as steps 1 and 2 of the Docker walkthrough above (also see `docs/model_card.md`, "Reproducing"). Then:
 
 ```bash
 ruff check . && ruff format --check . && pytest
@@ -204,7 +193,7 @@ See the tree in `docs/structure.md`.
 
 ## Process
 
-Built in four one-week sprints with issues and a project board: [Project board](link).
+Built in four one-week sprints, one small commit per issue. The backlog is in [`github-issues.md`](github-issues.md).
 
 ## Licence
 
