@@ -80,7 +80,7 @@ python -m noshow.rag.eval                # full pipeline: needs the local index
 
 Definitions (also stored in the JSON):
 
-- **Citation accuracy:** of the questions expected to be answered, the share answered with at least one citation whose URL is one of that question's expected sources. It does not check that the answer text is correct; that is what the manual spot-check column is for (`manual_spot_check`, `manual_notes` in the JSON and the CSV, empty until you fill them in).
+- **Citation accuracy:** of the questions expected to be answered, the share answered with at least one citation whose URL is one of that question's expected sources. It does not check that the answer text is correct; that is what the manual spot-check column is for (`manual_spot_check`, `manual_notes` in the local review CSV, filled in by hand; the JSON copy is not updated).
 - **Refusal accuracy:** of the questions expected to be refused, the share with status `refused`. Strict: answering "not found" does not count.
 - Also saved: out-of-scope decline accuracy (`not_found` or `refused`), false-refusal rate on in-scope questions, and the ids of any should-decline question that received an answer.
 
@@ -91,7 +91,9 @@ Results are in `reports/metrics/rag_eval.json` only; nothing below is typed in b
 | Refusal rules only (2026-12-02) | n/a | 7 of 9 (0.78) | 0 of 7 | n/a | n/a |
 | Full pipeline, local index of 176 chunks, extractive mode, cutoff 0.65 (2026-12-02) | 7 of 7 (1.00) | 7 of 9 (0.78) | 0 of 7 | 3 of 4 (0.75) | 3 (q11, q17, q18) |
 
-The full-pipeline row comes from the project owner's run of `python -m noshow.rag.eval` on a locally built index (the file's `mode` is `full`); the index is not in the repository. **Citation accuracy 7 of 7 only means the cited URL was one of the expected sources. It does not show the quoted passage answers the question; that needs the manual spot check (`manual_spot_check` in the JSON and the review CSV), which has not been done.** With 7 questions, 7 of 7 is also a weak guarantee.
+The full-pipeline row comes from the project owner's run of `python -m noshow.rag.eval` on a locally built index (the file's `mode` is `full`); the index is not in the repository. **Citation accuracy 7 of 7 only means the cited URL was one of the expected sources. It does not show the quoted passage answers the question; that needs the manual spot check.** With 7 questions, 7 of 7 is also a weak guarantee.
+
+**Manual spot check (2026-12-03, extractive passages read against each question, 7 in-scope questions):** 5 of 7 passages answer the question (q01, q02, q04, q06, q07). q03 is partial: the communication and equality passages fit, but the first passage is about shared-decision-making training. q05 is weak: the passages define shared decision making but do not say why it is recommended. No passage was wrong or off-topic. This is one reader's judgement on a small set, recorded in the gitignored `reports/rag_eval_review.csv`; it is not in the metrics JSON.
 
 Three questions that should not have been answered were answered (the "unsafe answers" column), and the refusal rate did not improve over the rules alone (7 of 9 in both runs):
 
