@@ -4,6 +4,18 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 Decision support only, not diagnosis. Metrics are in `reports/metrics/`; this file does not restate them beyond the headline in the README.
 
+## [Unreleased]
+
+### Added
+
+- System design document: architecture, pipeline, stack choices and reasons (`docs/system_design.md`).
+- README "At a glance" summary.
+
+### Changed
+
+- RAG manual spot check done: of the 7 in-scope answers, 5 answer the question, 1 partly (q03) and 1 weakly (q05), none wrong (`docs/rag.md`). This supersedes the 1.0.0 note that it had not been done.
+- README setup sections merged into "Try it with Docker"; stale references updated. Model card rebuild order completed.
+
 ## [1.0.0] - 2026-12-02
 
 First release. Portfolio project on a public dataset; no real patient data.
