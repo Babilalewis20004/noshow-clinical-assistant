@@ -1,4 +1,4 @@
-# Build the model first (needs the Kaggle CSV in data/raw/): see README "Quick start".
+# Build the model first (needs the Kaggle CSV in data/raw/): see README "Try it with Docker", step 2.
 services:
   api:
     build: .

@@ -4,7 +4,7 @@ The README embeds `docs/demo.gif`. It has to be recorded on your machine with a 
 
 ## Before recording
 
-1. Put the Kaggle CSV in `data/raw/` and build the model (see the README "Quick start").
+1. Put the Kaggle CSV in `data/raw/` and build the model (see the README "Try it with Docker", step 2).
 2. Start the stack: `docker compose up --build`. API docs are at <http://localhost:8000/docs> and the UI at <http://localhost:8501>.
 3. Optional, only if you have read NICE's terms and decided your use is permitted (`docs/rag.md`): build the guidance index with `docker compose run --rm ingest --accept-nice-terms`. If you skip this, leave the Guidance tab out of the recording, or show that it reports the index as not built.
 4. Use a clean browser window about 1100 px wide, hide bookmarks and other tabs, and do not show real patient data (none is used).
