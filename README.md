@@ -111,7 +111,7 @@ The UI's Guidance tab answers questions from a small, illustrative set of public
 python -m noshow.rag.ingest --accept-nice-terms   # or: docker compose run --rm ingest --accept-nice-terms
 ```
 
-RAG evaluation (20-question smoke test, `docs/rag.md`, `reports/metrics/rag_eval.json`): refusal rules alone refuse 7 of 9 expected-refusal questions; citation accuracy on the full pipeline is _X_ until the index is built and `python -m noshow.rag.eval` is run.
+RAG evaluation (20-question smoke test, `docs/rag.md`, `reports/metrics/rag_eval.json`): on the full pipeline (local index, extractive mode) citation accuracy is 7 of 7, refusal accuracy 7 of 9, out-of-scope questions declined 3 of 4, and 3 questions that should have been refused or declined were answered (a near-topic out-of-scope question and two paraphrased dosing and patient-specific requests). Citation accuracy checks the cited URL, not that the passage answers the question; the manual spot check is still to do. Details and caveats in `docs/rag.md`.
 
 The default answer mode is extractive (cited passages, no LLM). A local Ollama model is opt-in via `NOSHOW_LLM_BACKEND=ollama`. No API keys are used.
 

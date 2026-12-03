@@ -27,7 +27,7 @@ First release. Portfolio project on a public dataset; no real patient data.
 
 - The model under-flags older patients (recall 0.13 for 65+ versus 0.72 for 18-34 on the test set); no mitigation applied (`docs/fairness.md`, `docs/ethics_and_governance.md`).
 - One region, about six weeks of 2016 data, not NHS data; moderate discrimination; threshold recall on the test set (0.506) fell short of the 0.60 validation target (`docs/model_card.md`).
-- Guidance panel: illustrative corpus; the refusal rules caught 7 of 9 expected refusals in a small author-written test and missed two paraphrased requests; the full-pipeline evaluation needs a locally built index and has not been run (`docs/rag.md`). Use of NICE content is subject to NICE's terms.
+- Guidance panel: illustrative corpus; in a small author-written test (20 questions, full pipeline) 3 questions that should have been refused or declined were answered: two paraphrased dosing and patient-specific requests the refusal rules missed, and one near-topic out-of-scope question that passed the untuned 0.65 relevance cutoff; citation accuracy was 7 of 7 but the manual spot check has not been done (`docs/rag.md`, `reports/metrics/rag_eval.json`). Use of NICE content is subject to NICE's terms.
 - The demo GIF (`docs/demo.gif`) is not included; steps are in `docs/demo.md`.
 - No authentication on the API or UI; not suitable for real patient data without the governance steps in `docs/ethics_and_governance.md`.
 

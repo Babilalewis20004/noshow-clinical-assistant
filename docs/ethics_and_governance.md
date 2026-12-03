@@ -80,7 +80,7 @@ A DPIA is required where processing is likely to result in high risk, and ICO gu
 ## 7. The guidance (RAG) panel
 
 - It retrieves from a small **illustrative** set of NICE pages and cites title and URL; it does not interpret guidance for an individual. It refuses diagnosis, dosing and patient-specific treatment requests, and says "Not found in the indexed guidance" rather than guessing.
-- The guardrails are rules and a distance cutoff, not guarantees. On a 20-question author-written smoke test, the rules alone refused 7 of 9 expected-refusal questions and missed two paraphrased cases (`docs/rag.md`, `reports/metrics/rag_eval.json`). They have not been tested on real users.
+- The guardrails are rules and a distance cutoff, not guarantees. On a 20-question author-written smoke test, the full pipeline refused 7 of 9 expected-refusal questions and answered three questions it should have refused or declined: two paraphrased dosing and patient-specific requests, and one near-topic question about guidance not in the corpus (`docs/rag.md`, `reports/metrics/rag_eval.json`). They have not been tested on real users.
 - NICE's terms limit reuse and require approval for AI purposes; see `docs/rag.md`. No NICE text is stored in this repository.
 
 ## 8. What a real deployment would need first
