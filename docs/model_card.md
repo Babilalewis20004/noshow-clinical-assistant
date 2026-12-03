@@ -117,6 +117,7 @@ Removing `sms_received`, `lead_ge_3d` or both changed test ROC-AUC by at most 0.
 ```bash
 pip install -e ".[dev]"
 python -m noshow.split                 # slices + manifest
+python -m noshow.models.baseline       # Sprint 1 baseline (baseline.json)
 python -m noshow.models.gbm            # tuning, validation comparison
 python -m noshow.models.threshold      # operating point, PR curve
 python -m noshow.models.calibrate      # calibrator comparison, reliability plot
@@ -125,5 +126,7 @@ python -m noshow.explain               # SHAP plot
 python -m noshow.fairness              # fairness audit
 python -m noshow.ablation              # feature ablation
 python -m noshow.final_eval            # test-set reporting
+python -m noshow.report                # render fairness and ablation tables
+python -m noshow.monitoring.reference  # training profile for the drift report
 ruff check . && ruff format --check . && pytest
 ```
