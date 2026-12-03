@@ -117,6 +117,8 @@ Findings (test set, threshold from `val_a`): gender shows no meaningful gap. **A
 
 ## Architecture
 
+Full system design, stack choices and the reasons behind them: [`docs/system_design.md`](docs/system_design.md).
+
 ![Architecture](docs/architecture.png)
 
 ```
